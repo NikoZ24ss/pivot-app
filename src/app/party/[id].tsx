@@ -9,12 +9,14 @@ import { QuickActionsRow } from '@/components/party/quick-actions-row';
 import { ToggleActionButton } from '@/components/party/toggle-action-button';
 import { VipCard } from '@/components/party/vip-card';
 import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { useBlockUser } from '@/hooks/use-blocks';
 import { useRealtimeParty } from '@/hooks/use-realtime-party';
 import {
   useAttendeeCount,
   useFavoriteStatus,
   useFeedPosts,
   usePostToFeed,
+  useReportPost,
   useRsvpStatus,
   useToggleFavorite,
   useToggleLike,
@@ -45,6 +47,8 @@ export default function PartyDetailScreen() {
   const toggleVip = useToggleVipReservation(id, userId);
   const postToFeed = usePostToFeed(id, userId);
   const toggleLike = useToggleLike(id, userId);
+  const reportPost = useReportPost(id, userId);
+  const blockUser = useBlockUser();
 
   if (isPending) {
     return (
@@ -120,6 +124,8 @@ export default function PartyDetailScreen() {
               onSubmit={(message) => postToFeed.mutateAsync(message)}
               submitting={postToFeed.isPending}
               onToggleLike={(postId, wasLiked) => toggleLike.mutate({ postId, wasLiked })}
+              onReport={(postId, reason) => reportPost.mutateAsync({ postId, reason })}
+              onBlock={(authorId) => blockUser.mutateAsync(authorId)}
             />
           </View>
         </View>

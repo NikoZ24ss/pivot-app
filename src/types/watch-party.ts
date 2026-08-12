@@ -48,4 +48,5 @@ export type FeedPost = {
   posterName: string;
   likeCount: number;
   likedByMe: boolean;
+  reportedByMe: boolean;
 };

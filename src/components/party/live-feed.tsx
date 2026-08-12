@@ -2,7 +2,9 @@ import { Feather, Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { PostActionsSheet } from '@/components/party/post-actions-sheet';
 import { colors, FontFamily, Spacing } from '@/constants/theme';
+import type { ReportReason } from '@/hooks/use-watch-party-detail';
 import { formatTimeAgo } from '@/lib/format-time';
 import type { FeedPost } from '@/types/watch-party';
 
@@ -12,19 +14,77 @@ type LiveFeedProps = {
   onSubmit: (message: string) => Promise<void>;
   submitting: boolean;
   onToggleLike: (postId: string, wasLiked: boolean) => void;
+  onReport: (postId: string, reason: ReportReason) => Promise<void>;
+  onBlock: (authorId: string) => Promise<void>;
 };
 
-export function LiveFeed({ posts, currentUserId, onSubmit, submitting, onToggleLike }: LiveFeedProps) {
+export function LiveFeed({
+  posts,
+  currentUserId,
+  onSubmit,
+  submitting,
+  onToggleLike,
+  onReport,
+  onBlock,
+}: LiveFeedProps) {
   const [message, setMessage] = useState('');
+  const [postError, setPostError] = useState<string | null>(null);
+  const [activePost, setActivePost] = useState<FeedPost | null>(null);
+  const [sheetStage, setSheetStage] = useState<'report' | 'reported' | 'block'>('report');
+  const [actionSubmitting, setActionSubmitting] = useState(false);
 
   async function handleSend() {
     const trimmed = message.trim();
     if (!trimmed) return;
+    setPostError(null);
     setMessage('');
     try {
       await onSubmit(trimmed);
-    } catch {
+    } catch (err) {
       setMessage(trimmed);
+      setPostError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
+    }
+  }
+
+  function openReport(post: FeedPost) {
+    if (post.reportedByMe) return;
+    setActivePost(post);
+    setSheetStage('report');
+  }
+
+  function openBlock(post: FeedPost) {
+    setActivePost(post);
+    setSheetStage('block');
+  }
+
+  function closeSheet() {
+    setActivePost(null);
+  }
+
+  async function handleSelectReason(reason: ReportReason) {
+    if (!activePost) return;
+    setActionSubmitting(true);
+    try {
+      await onReport(activePost.id, reason);
+      setSheetStage('reported');
+      setTimeout(() => setActivePost(null), 1400);
+    } catch {
+      closeSheet();
+    } finally {
+      setActionSubmitting(false);
+    }
+  }
+
+  async function handleConfirmBlock() {
+    if (!activePost) return;
+    setActionSubmitting(true);
+    try {
+      await onBlock(activePost.userId);
+      setActivePost(null);
+    } catch {
+      closeSheet();
+    } finally {
+      setActionSubmitting(false);
     }
   }
 
@@ -56,6 +116,7 @@ export function LiveFeed({ posts, currentUserId, onSubmit, submitting, onToggleL
           )}
         </Pressable>
       </View>
+      {postError && <Text style={styles.postErrorText}>{postError}</Text>}
 
       <View style={styles.list}>
         {posts.length === 0 && (
@@ -67,10 +128,30 @@ export function LiveFeed({ posts, currentUserId, onSubmit, submitting, onToggleL
             <View key={post.id} style={styles.postRow}>
               <View style={styles.postContent}>
                 <View style={styles.postHeaderRow}>
-                  <Text style={[styles.posterName, { color: isMine ? colors.blue : colors.mist }]}>
-                    {post.posterName}
-                  </Text>
+                  <Pressable disabled={isMine} onPress={() => openBlock(post)} hitSlop={4}>
+                    <Text style={[styles.posterName, { color: isMine ? colors.blue : colors.mist }]}>
+                      {post.posterName}
+                    </Text>
+                  </Pressable>
                   <Text style={styles.timestamp}>{formatTimeAgo(new Date(post.createdAt))}</Text>
+                  {!isMine && (
+                    <View style={styles.postActionsRow}>
+                      <Pressable
+                        onPress={() => openReport(post)}
+                        disabled={post.reportedByMe}
+                        hitSlop={6}
+                        style={styles.postActionIcon}>
+                        <Feather
+                          name="flag"
+                          size={13}
+                          color={post.reportedByMe ? colors.slateDim : colors.slate}
+                        />
+                      </Pressable>
+                      <Pressable onPress={() => openBlock(post)} hitSlop={6} style={styles.postActionIcon}>
+                        <Feather name="more-horizontal" size={14} color={colors.slate} />
+                      </Pressable>
+                    </View>
+                  )}
                 </View>
                 <Text style={styles.message}>{post.message}</Text>
               </View>
@@ -91,6 +172,16 @@ export function LiveFeed({ posts, currentUserId, onSubmit, submitting, onToggleL
           );
         })}
       </View>
+
+      <PostActionsSheet
+        visible={!!activePost}
+        stage={sheetStage}
+        posterName={activePost?.posterName ?? ''}
+        submitting={actionSubmitting}
+        onClose={closeSheet}
+        onSelectReason={handleSelectReason}
+        onConfirmBlock={handleConfirmBlock}
+      />
     </View>
   );
 }
@@ -136,6 +227,11 @@ const styles = StyleSheet.create({
   sendButtonDisabled: {
     opacity: 0.5,
   },
+  postErrorText: {
+    fontFamily: FontFamily.body,
+    fontSize: 12,
+    color: colors.ember,
+  },
   list: {
     gap: Spacing.three,
   },
@@ -170,6 +266,14 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.mono,
     fontSize: 10,
     color: colors.slateDim,
+  },
+  postActionsRow: {
+    flexDirection: 'row',
+    gap: 2,
+    marginLeft: 'auto',
+  },
+  postActionIcon: {
+    padding: 2,
   },
   message: {
     fontFamily: FontFamily.body,

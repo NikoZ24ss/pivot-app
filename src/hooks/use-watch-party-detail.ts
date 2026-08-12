@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
+import { useBlockedUsers } from '@/hooks/use-blocks';
 import { supabase } from '@/lib/supabase';
 import type { FeedPost, WatchPartyDetail } from '@/types/watch-party';
+
+export const REPORT_REASONS = ['Spam', 'Harassment', 'Inappropriate', 'Other'] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
 
 type WatchPartyDetailRow = {
   id: string;
@@ -141,17 +146,17 @@ async function fetchFeedPosts(watchPartyId: string, userId: string | undefined):
   if (!rows || rows.length === 0) return [];
 
   let likedPostIds = new Set<string>();
+  let reportedPostIds = new Set<string>();
   if (userId) {
-    const { data: likeRows, error: likeError } = await supabase
-      .from('feed_likes')
-      .select('post_id')
-      .eq('user_id', userId)
-      .in(
-        'post_id',
-        rows.map((row) => row.id),
-      );
+    const postIds = rows.map((row) => row.id);
+    const [{ data: likeRows, error: likeError }, { data: reportRows, error: reportError }] = await Promise.all([
+      supabase.from('feed_likes').select('post_id').eq('user_id', userId).in('post_id', postIds),
+      supabase.from('reports').select('post_id').eq('reporter_id', userId).in('post_id', postIds),
+    ]);
     if (likeError) throw likeError;
+    if (reportError) throw reportError;
     likedPostIds = new Set((likeRows ?? []).map((row) => row.post_id));
+    reportedPostIds = new Set((reportRows ?? []).map((row) => row.post_id));
   }
 
   return rows.map((row) => ({
@@ -162,13 +167,19 @@ async function fetchFeedPosts(watchPartyId: string, userId: string | undefined):
     posterName: row.poster?.display_name ?? 'Someone',
     likeCount: row.likes?.[0]?.count ?? 0,
     likedByMe: likedPostIds.has(row.id),
+    reportedByMe: reportedPostIds.has(row.id),
   }));
 }
 
 export function useFeedPosts(id: string, userId: string | undefined) {
+  const { data: blockedUsers } = useBlockedUsers();
+  const blockedUserIds = useMemo(() => new Set((blockedUsers ?? []).map((u) => u.userId)), [blockedUsers]);
+
   return useQuery({
     queryKey: feedKey(id, userId),
     queryFn: () => fetchFeedPosts(id, userId),
+    select: (posts) =>
+      blockedUserIds.size > 0 ? posts.filter((post) => !blockedUserIds.has(post.userId)) : posts,
   });
 }
 
@@ -279,10 +290,35 @@ export function usePostToFeed(id: string, userId: string | undefined) {
       const { error } = await supabase
         .from('feed_posts')
         .insert({ watch_party_id: id, user_id: userId, message });
-      if (error) throw error;
+      if (error) {
+        if (error.code === 'P0001') {
+          throw new Error("That message can't be posted — please revise it.");
+        }
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['party-feed', id] });
+    },
+  });
+}
+
+export function useReportPost(id: string, userId: string | undefined) {
+  const queryClient = useQueryClient();
+  const listKey = feedKey(id, userId);
+
+  return useMutation({
+    mutationFn: async ({ postId, reason }: { postId: string; reason: ReportReason }) => {
+      if (!userId) throw new Error('Not signed in.');
+      const { error } = await supabase
+        .from('reports')
+        .insert({ post_id: postId, reporter_id: userId, reason });
+      if (error) throw error;
+    },
+    onSuccess: (_data, { postId }) => {
+      queryClient.setQueryData<FeedPost[]>(listKey, (old) =>
+        (old ?? []).map((post) => (post.id === postId ? { ...post, reportedByMe: true } : post)),
+      );
     },
   });
 }
