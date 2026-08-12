@@ -21,6 +21,7 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pendingConfirmation, setPendingConfirmation] = useState(false);
 
   async function handleSignUp() {
     setError(null);
@@ -31,30 +32,48 @@ export default function SignUpScreen() {
 
     setSubmitting(true);
 
-    const { data, error: signUpError } = await supabase.auth.signUp({ email, password });
-    if (signUpError) {
-      setError(signUpError.message);
-      setSubmitting(false);
-      return;
-    }
-    if (!data.session || !data.user) {
-      setError('Check your email to confirm your account before signing in.');
-      setSubmitting(false);
-      return;
-    }
-
-    const { error: profileError } = await supabase.from('profiles').insert({
-      id: data.user.id,
-      display_name: displayName,
-      avatar_color: colors.blue,
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { display_name: displayName } },
     });
-    if (profileError) {
-      setError(profileError.message);
-      setSubmitting(false);
-      return;
-    }
 
     setSubmitting(false);
+
+    if (signUpError) {
+      setError(signUpError.message);
+      return;
+    }
+
+    if (!data.session || !data.user) {
+      // No session back yet: email confirmation is required, and the
+      // `profiles` row insert only happens (via DB trigger, reading
+      // raw_user_meta_data.display_name) once that confirmation lands.
+      setPendingConfirmation(true);
+      return;
+    }
+
+    // A session came back immediately (email confirmation disabled) — the
+    // Stack.Protected guards in src/app/_layout.tsx pick up the new session
+    // and redirect to Home on their own, nothing to do here.
+  }
+
+  if (pendingConfirmation) {
+    return (
+      <View style={styles.container}>
+        <SafeAreaView style={styles.flex}>
+          <View style={styles.scrollContent}>
+            <Text style={styles.title}>PIVOT</Text>
+            <Text style={styles.subtitle}>
+              Check your email to confirm your account, then sign in.
+            </Text>
+            <Link href="/(auth)/sign-in" style={styles.footerLink}>
+              Back to sign in
+            </Link>
+          </View>
+        </SafeAreaView>
+      </View>
+    );
   }
 
   return (
