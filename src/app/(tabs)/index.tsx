@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,6 +7,7 @@ import { HeroCard } from '@/components/home/hero-card';
 import { HomeHeader } from '@/components/home/home-header';
 import { WatchPartyCard } from '@/components/home/watch-party-card';
 import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { useRealtimeHome } from '@/hooks/use-realtime-home';
 import { useWatchParties } from '@/hooks/use-watch-parties';
 import { useAuth } from '@/lib/auth';
 import type { WatchParty } from '@/types/watch-party';
@@ -14,9 +16,31 @@ export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { data, isPending, isError, isRefetching, refetch } = useWatchParties();
+  const [searchActive, setSearchActive] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const parties = data ?? [];
+  useRealtimeHome();
+
+  const parties = useMemo(() => data ?? [], [data]);
   const hero = parties[0];
+
+  const filteredParties = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return parties;
+    return parties.filter(
+      (party) =>
+        party.team.toLowerCase().includes(query) ||
+        party.opponent.toLowerCase().includes(query) ||
+        (party.venue?.name ?? '').toLowerCase().includes(query),
+    );
+  }, [parties, searchQuery]);
+
+  function toggleSearch() {
+    setSearchActive((wasActive) => {
+      if (wasActive) setSearchQuery('');
+      return !wasActive;
+    });
+  }
 
   function openParty(watchParty: WatchParty) {
     router.push({ pathname: '/party/[id]', params: { id: watchParty.id, team: watchParty.team } });
@@ -26,7 +50,7 @@ export default function HomeScreen() {
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <FlatList
-          data={parties}
+          data={filteredParties}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <View style={styles.cardWrapper}>
@@ -42,13 +66,20 @@ export default function HomeScreen() {
           onRefresh={refetch}
           ListHeaderComponent={
             <View>
-              <HomeHeader />
-              {hero && (
+              <HomeHeader
+                searchActive={searchActive}
+                searchQuery={searchQuery}
+                onToggleSearch={toggleSearch}
+                onSearchQueryChange={setSearchQuery}
+              />
+              {hero && !searchActive && (
                 <View style={styles.heroWrapper}>
                   <HeroCard watchParty={hero} />
                 </View>
               )}
-              <Text style={styles.sectionHeader}>Nearby watch parties</Text>
+              <Text style={styles.sectionHeader}>
+                {searchActive ? 'Search results' : 'Nearby watch parties'}
+              </Text>
             </View>
           }
           ListEmptyComponent={
@@ -56,6 +87,8 @@ export default function HomeScreen() {
               <ActivityIndicator color={colors.ember} style={styles.stateIndicator} />
             ) : isError ? (
               <Text style={styles.stateText}>Couldn&apos;t load watch parties. Pull to retry.</Text>
+            ) : searchActive ? (
+              <Text style={styles.stateText}>No matches for &quot;{searchQuery}&quot;.</Text>
             ) : (
               <View style={styles.stateIndicator}>
                 <Text style={styles.stateText}>No watch parties yet — check back soon.</Text>

@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { colors, FontFamily, Spacing } from '@/constants/theme';
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
@@ -28,9 +29,56 @@ function IconButton({ name, background = colors.navyCard, onPress, showBadge }: 
   );
 }
 
-export function HomeHeader() {
+type HomeHeaderProps = {
+  searchActive: boolean;
+  searchQuery: string;
+  onToggleSearch: () => void;
+  onSearchQueryChange: (text: string) => void;
+};
+
+export function HomeHeader({
+  searchActive,
+  searchQuery,
+  onToggleSearch,
+  onSearchQueryChange,
+}: HomeHeaderProps) {
   const router = useRouter();
   const unreadCount = useUnreadNotificationCount();
+  const [fade] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    Animated.timing(fade, {
+      toValue: searchActive ? 1 : 0,
+      duration: 180,
+      useNativeDriver: true,
+    }).start();
+  }, [searchActive, fade]);
+
+  if (searchActive) {
+    return (
+      <Animated.View
+        style={[
+          styles.searchRow,
+          {
+            opacity: fade,
+            transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }],
+          },
+        ]}>
+        <Feather name="search" size={16} color={colors.slate} />
+        <TextInput
+          autoFocus
+          value={searchQuery}
+          onChangeText={onSearchQueryChange}
+          placeholder="Search team, opponent, or venue"
+          placeholderTextColor={colors.slate}
+          style={styles.searchInput}
+        />
+        <Pressable onPress={onToggleSearch} hitSlop={8}>
+          <Feather name="x" size={20} color={colors.mist} />
+        </Pressable>
+      </Animated.View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -42,7 +90,7 @@ export function HomeHeader() {
         </View>
       </View>
       <View style={styles.actions}>
-        <IconButton name="search" onPress={() => {}} />
+        <IconButton name="search" onPress={onToggleSearch} />
         <IconButton name="bell" onPress={() => router.push('/alerts')} showBadge={unreadCount > 0} />
         <IconButton name="plus" background={colors.ember} onPress={() => router.push('/host')} />
       </View>
@@ -99,5 +147,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ember,
     borderWidth: 1.5,
     borderColor: colors.navyCard,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    marginHorizontal: Spacing.four,
+    marginTop: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.navyCard,
+  },
+  searchInput: {
+    flex: 1,
+    fontFamily: FontFamily.body,
+    fontSize: 15,
+    color: colors.mist,
   },
 });
