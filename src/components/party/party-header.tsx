@@ -1,0 +1,125 @@
+import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Pill } from '@/components/home/pill';
+import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { stripLeadingVs } from '@/lib/text';
+
+type PartyHeaderProps = {
+  team: string;
+  opponent: string;
+  teamColor: string;
+  isLive: boolean;
+  isVip: boolean;
+  isHostedByMe: boolean;
+  attendeeCount: number;
+  isFavorited: boolean;
+  onToggleFavorite: () => void;
+};
+
+export function PartyHeader({
+  team,
+  opponent,
+  teamColor,
+  isLive,
+  isVip,
+  isHostedByMe,
+  attendeeCount,
+  isFavorited,
+  onToggleFavorite,
+}: PartyHeaderProps) {
+  const router = useRouter();
+
+  return (
+    <LinearGradient colors={[teamColor, colors.navy]} style={styles.gradient}>
+      <SafeAreaView edges={['top']} style={styles.topRow}>
+        <Pressable
+          onPress={() => router.back()}
+          hitSlop={8}
+          style={({ pressed }) => [styles.circleButton, pressed && styles.circleButtonPressed]}>
+          <Feather name="chevron-left" size={22} color={colors.mist} />
+        </Pressable>
+        <Pressable
+          onPress={onToggleFavorite}
+          hitSlop={8}
+          style={({ pressed }) => [styles.circleButton, pressed && styles.circleButtonPressed]}>
+          <Ionicons
+            name={isFavorited ? 'heart' : 'heart-outline'}
+            size={20}
+            color={colors.mist}
+          />
+        </Pressable>
+      </SafeAreaView>
+
+      <View style={styles.content}>
+        <View style={styles.badgeRow}>
+          {isLive && <Pill label="LIVE SOON" variant="emberSolid" />}
+          {isVip && (
+            <Pill
+              label="VIP ZONE"
+              variant="gold"
+              icon={<MaterialCommunityIcons name="crown" size={12} color={colors.gold} />}
+            />
+          )}
+          <Pill
+            label={`${attendeeCount} going`}
+            variant="onGradient"
+            icon={<Feather name="users" size={11} color={colors.mist} />}
+          />
+          {isHostedByMe && <Pill label="HOSTED BY YOU" variant="blue" />}
+        </View>
+        <Text style={styles.team} numberOfLines={2}>
+          {team}
+        </Text>
+        <Text style={styles.opponent}>vs {stripLeadingVs(opponent)}</Text>
+      </View>
+    </LinearGradient>
+  );
+}
+
+const styles = StyleSheet.create({
+  gradient: {
+    paddingBottom: Spacing.six,
+  },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
+  },
+  circleButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  circleButtonPressed: {
+    backgroundColor: 'rgba(255,255,255,0.3)',
+  },
+  content: {
+    paddingHorizontal: Spacing.four,
+    marginTop: Spacing.four,
+    gap: Spacing.one,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    gap: Spacing.one,
+    flexWrap: 'wrap',
+  },
+  team: {
+    fontFamily: FontFamily.display,
+    fontSize: 42,
+    color: colors.mist,
+    letterSpacing: 0.5,
+  },
+  opponent: {
+    fontFamily: FontFamily.body,
+    fontSize: 16,
+    color: 'rgba(244,248,251,0.85)',
+  },
+});

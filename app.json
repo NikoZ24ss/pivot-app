@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "pivot-app-scaffold",
-    "slug": "pivot-app-scaffold",
+    "name": "PIVOT",
+    "slug": "pivot-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "pivotappscaffold",
+    "scheme": "pivotapp",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -32,7 +32,14 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PIVOT uses your location to set the venue coordinates when you host a watch party."
+        }
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,
