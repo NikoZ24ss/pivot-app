@@ -9,6 +9,7 @@ import { QuickActionsRow } from '@/components/party/quick-actions-row';
 import { ToggleActionButton } from '@/components/party/toggle-action-button';
 import { VipCard } from '@/components/party/vip-card';
 import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { useRealtimeParty } from '@/hooks/use-realtime-party';
 import {
   useAttendeeCount,
   useFavoriteStatus,
@@ -29,6 +30,8 @@ export default function PartyDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const userId = user?.id;
+
+  useRealtimeParty(id);
 
   const { data: party, isPending, isError } = useWatchPartyDetail(id);
   const { data: attendeeCount = 0 } = useAttendeeCount(id);
