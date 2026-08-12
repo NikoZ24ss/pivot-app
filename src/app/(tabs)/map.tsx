@@ -1,14 +1,14 @@
-import { useRouter } from 'expo-router';
 import { CircleAlert } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import MapView, { Callout, Marker } from 'react-native-maps';
+import MapView, { Marker } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PartyMarker } from '@/components/map/party-marker';
+import { PartySheet } from '@/components/map/party-sheet';
 import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useUserLocation } from '@/hooks/use-user-location';
 import { useWatchParties } from '@/hooks/use-watch-parties';
-import { stripLeadingVs } from '@/lib/text';
 import type { WatchParty } from '@/types/watch-party';
 
 const ORLANDO_REGION = {
@@ -21,6 +21,15 @@ const ORLANDO_REGION = {
 // Applied via the `customMapStyle` prop, which only takes effect with the
 // Google renderer (the Android default). iOS uses Apple Maps, which has no
 // equivalent styling hook, so it falls back to the stock light map there.
+//
+// DELIBERATE TRADEOFF, not an oversight: fully matching this dark style on
+// iOS would require integrating the Google Maps SDK there too (a separate
+// API key + billing setup), which is disproportionate for what it buys
+// visually in this pass. Instead, the surrounding chrome (status bar, chip
+// row, bottom sheet) commits fully to the dark navy aesthetic regardless of
+// platform, so a lighter map on iOS reads as "a map embedded in a dark app"
+// rather than a jarring mismatch. If full iOS dark styling is wanted later,
+// this is the exact gap to close.
 const DARK_MAP_STYLE = [
   { elementType: 'geometry', stylers: [{ color: '#0B1F33' }] },
   { elementType: 'labels.text.stroke', stylers: [{ color: '#0B1F33' }] },
@@ -38,10 +47,7 @@ const DARK_MAP_STYLE = [
   { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#6E839A' }] },
 ];
 
-type MarkerInstance = { showCallout: () => void } | null;
-
 export default function MapScreen() {
-  const router = useRouter();
   const { data } = useWatchParties();
   const { coords: userCoords, permissionDenied } = useUserLocation();
 
@@ -51,8 +57,8 @@ export default function MapScreen() {
   );
 
   const mapRef = useRef<MapView>(null);
-  const markerRefs = useRef<Record<string, MarkerInstance>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedParty = parties.find((party) => party.id === selectedId) ?? null;
 
   const initialRegion = userCoords
     ? {
@@ -62,10 +68,6 @@ export default function MapScreen() {
         longitudeDelta: 0.1,
       }
     : ORLANDO_REGION;
-
-  function openParty(id: string) {
-    router.push({ pathname: '/party/[id]', params: { id } });
-  }
 
   function handleChipPress(party: WatchParty) {
     if (party.venue?.lat == null || party.venue?.lng == null) return;
@@ -79,7 +81,6 @@ export default function MapScreen() {
       },
       350,
     );
-    setTimeout(() => markerRefs.current[party.id]?.showCallout(), 400);
   }
 
   return (
@@ -93,21 +94,10 @@ export default function MapScreen() {
         {parties.map((party) => (
           <Marker
             key={party.id}
-            ref={(ref) => {
-              markerRefs.current[party.id] = ref;
-            }}
             coordinate={{ latitude: party.venue!.lat!, longitude: party.venue!.lng! }}
-            pinColor={colors.ember}
-            onPress={() => setSelectedId(party.id)}>
-            <Callout onPress={() => openParty(party.id)}>
-              <View style={styles.callout}>
-                <Text style={styles.calloutVenue}>{party.venue?.name ?? 'Venue TBA'}</Text>
-                <Text style={styles.calloutTeam}>
-                  {party.team} vs {stripLeadingVs(party.opponent)}
-                </Text>
-                <Text style={styles.calloutLink}>View →</Text>
-              </View>
-            </Callout>
+            onPress={() => setSelectedId(party.id)}
+            tracksViewChanges={false}>
+            <PartyMarker attendeeCount={party.attendeeCount} />
           </Marker>
         ))}
       </MapView>
@@ -138,6 +128,8 @@ export default function MapScreen() {
           ))}
         </ScrollView>
       </SafeAreaView>
+
+      <PartySheet party={selectedParty} onClose={() => setSelectedId(null)} />
     </View>
   );
 }
@@ -199,25 +191,5 @@ const styles = StyleSheet.create({
   },
   chipTextSelected: {
     color: colors.navy,
-  },
-  callout: {
-    minWidth: 160,
-    gap: 2,
-  },
-  calloutVenue: {
-    fontFamily: FontFamily.bodyBold,
-    fontSize: 13,
-    color: colors.navy,
-  },
-  calloutTeam: {
-    fontFamily: FontFamily.body,
-    fontSize: 12,
-    color: '#33475A',
-  },
-  calloutLink: {
-    fontFamily: FontFamily.bodySemiBold,
-    fontSize: 12,
-    color: colors.ember,
-    marginTop: 4,
   },
 });

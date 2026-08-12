@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { colors } from '@/constants/theme';
 import { useBlockedUsers } from '@/hooks/use-blocks';
 import { supabase } from '@/lib/supabase';
-import type { FeedPost, WatchPartyDetail } from '@/types/watch-party';
+import type { AttendeePreview, FeedPost, WatchPartyDetail } from '@/types/watch-party';
 
 export const REPORT_REASONS = ['Spam', 'Harassment', 'Inappropriate', 'Other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
@@ -32,6 +33,7 @@ type FeedPostRow = {
 
 const partyKey = (id: string) => ['party-detail', id];
 const attendeeCountKey = (id: string) => ['party-attendee-count', id];
+const attendeesPreviewKey = (id: string, limit: number) => ['party-attendees-preview', id, limit];
 const rsvpStatusKey = (id: string, userId: string | undefined) => ['party-rsvp-status', id, userId];
 const favoriteStatusKey = (id: string, userId: string | undefined) => [
   'party-favorite-status',
@@ -89,6 +91,37 @@ export function useAttendeeCount(id: string) {
   return useQuery({
     queryKey: attendeeCountKey(id),
     queryFn: () => fetchAttendeeCount(id),
+  });
+}
+
+type AttendeePreviewRow = {
+  user_id: string;
+  profiles: { display_name: string; avatar_color: string } | null;
+};
+
+async function fetchAttendeesPreview(id: string, limit: number): Promise<AttendeePreview[]> {
+  const { data, error } = await supabase
+    .from('rsvps')
+    .select('user_id, profiles(display_name, avatar_color)')
+    .eq('watch_party_id', id)
+    .order('created_at', { ascending: true })
+    .limit(limit)
+    .returns<AttendeePreviewRow[]>();
+
+  if (error) throw error;
+
+  return (data ?? []).map((row) => ({
+    userId: row.user_id,
+    displayName: row.profiles?.display_name ?? 'Someone',
+    avatarColor: row.profiles?.avatar_color ?? colors.slateDim,
+  }));
+}
+
+export function useAttendeesPreview(id: string | undefined, limit = 4) {
+  return useQuery({
+    queryKey: attendeesPreviewKey(id ?? '', limit),
+    queryFn: () => fetchAttendeesPreview(id as string, limit),
+    enabled: !!id,
   });
 }
 
