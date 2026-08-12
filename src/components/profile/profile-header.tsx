@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { formatMemberSince } from '@/lib/format-time';
 import { getInitials } from '@/lib/initials';
 import type { Profile } from '@/types/profile';
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },

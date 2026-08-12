@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 
 type ToggleActionButtonProps = {
   active: boolean;
@@ -40,7 +40,7 @@ export function ToggleActionButton({
 
 const styles = StyleSheet.create({
   button: {
-    borderRadius: 14,
+    borderRadius: radius.md,
     paddingVertical: Spacing.three,
     alignItems: 'center',
     justifyContent: 'center',

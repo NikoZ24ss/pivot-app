@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 
 type AuthButtonProps = {
   label: string;
@@ -33,7 +33,7 @@ export function AuthButton({ label, onPress, loading, disabled }: AuthButtonProp
 const styles = StyleSheet.create({
   button: {
     backgroundColor: colors.ember,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     paddingVertical: Spacing.three,
     alignItems: 'center',
     justifyContent: 'center',

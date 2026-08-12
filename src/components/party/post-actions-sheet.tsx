@@ -1,7 +1,7 @@
-import { Feather } from '@expo/vector-icons';
+import { CircleCheckBig } from 'lucide-react-native';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { REPORT_REASONS, type ReportReason } from '@/hooks/use-watch-party-detail';
 
 type Stage = 'report' | 'reported' | 'block';
@@ -49,7 +49,7 @@ export function PostActionsSheet({
 
           {stage === 'reported' && (
             <View style={styles.confirmWrap}>
-              <Feather name="check-circle" size={28} color={colors.ember} />
+              <CircleCheckBig size={28} color={colors.ember} />
               <Text style={styles.confirmText}>Reported — thanks for letting us know</Text>
             </View>
           )}
@@ -88,15 +88,15 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: colors.navyCard,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     padding: Spacing.four,
     gap: Spacing.two,
   },
   handle: {
     width: 36,
     height: 4,
-    borderRadius: 2,
+    borderRadius: radius.full,
     backgroundColor: colors.line,
     alignSelf: 'center',
     marginBottom: Spacing.two,
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   cancelButton: {
     flex: 1,
     paddingVertical: Spacing.three,
-    borderRadius: 14,
+    borderRadius: radius.md,
     backgroundColor: colors.navyCardHi,
     alignItems: 'center',
   },
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   blockButton: {
     flex: 1,
     paddingVertical: Spacing.three,
-    borderRadius: 14,
+    borderRadius: radius.md,
     backgroundColor: colors.ember,
     alignItems: 'center',
   },

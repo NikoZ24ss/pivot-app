@@ -1,11 +1,11 @@
-import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { ChevronLeft, Crown, Heart, Users } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Pill } from '@/components/home/pill';
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { stripLeadingVs } from '@/lib/text';
 
 type PartyHeaderProps = {
@@ -40,17 +40,13 @@ export function PartyHeader({
           onPress={() => router.back()}
           hitSlop={8}
           style={({ pressed }) => [styles.circleButton, pressed && styles.circleButtonPressed]}>
-          <Feather name="chevron-left" size={22} color={colors.mist} />
+          <ChevronLeft size={22} color={colors.mist} />
         </Pressable>
         <Pressable
           onPress={onToggleFavorite}
           hitSlop={8}
           style={({ pressed }) => [styles.circleButton, pressed && styles.circleButtonPressed]}>
-          <Ionicons
-            name={isFavorited ? 'heart' : 'heart-outline'}
-            size={20}
-            color={colors.mist}
-          />
+          <Heart size={20} color={colors.mist} fill={isFavorited ? colors.mist : 'none'} />
         </Pressable>
       </SafeAreaView>
 
@@ -61,13 +57,13 @@ export function PartyHeader({
             <Pill
               label="VIP ZONE"
               variant="gold"
-              icon={<MaterialCommunityIcons name="crown" size={12} color={colors.gold} />}
+              icon={<Crown size={12} color={colors.gold} />}
             />
           )}
           <Pill
             label={`${attendeeCount} going`}
             variant="onGradient"
-            icon={<Feather name="users" size={11} color={colors.mist} />}
+            icon={<Users size={11} color={colors.mist} />}
           />
           {isHostedByMe && <Pill label="HOSTED BY YOU" variant="blue" />}
         </View>
@@ -93,7 +89,7 @@ const styles = StyleSheet.create({
   circleButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radius.full,
     backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',

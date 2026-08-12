@@ -1,8 +1,8 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Crown } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ToggleActionButton } from '@/components/party/toggle-action-button';
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 
 type VipCardProps = {
   vipInfo: string | null;
@@ -15,7 +15,7 @@ export function VipCard({ vipInfo, reserved, onToggleReserve, loading }: VipCard
   return (
     <View style={styles.card}>
       <View style={styles.titleRow}>
-        <MaterialCommunityIcons name="crown" size={18} color={colors.gold} />
+        <Crown size={18} color={colors.gold} />
         <Text style={styles.title}>VIP experience</Text>
       </View>
       {vipInfo && <Text style={styles.body}>{vipInfo}</Text>}
@@ -33,7 +33,7 @@ export function VipCard({ vipInfo, reserved, onToggleReserve, loading }: VipCard
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.goldSoft,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     padding: Spacing.four,
     gap: Spacing.three,
   },

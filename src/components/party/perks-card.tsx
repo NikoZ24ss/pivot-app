@@ -1,7 +1,7 @@
-import { Feather } from '@expo/vector-icons';
+import { Gift } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import type { WatchPartyDetailPerk } from '@/types/watch-party';
 
 type PerksCardProps = {
@@ -16,7 +16,7 @@ export function PerksCard({ perks }: PerksCardProps) {
         {perks.map((perk) => (
           <View key={perk.title} style={styles.row}>
             <View style={styles.iconWrapper}>
-              <Feather name="gift" size={14} color={colors.ember} />
+              <Gift size={14} color={colors.ember} />
             </View>
             <View style={styles.perkText}>
               <Text style={styles.perkTitle}>{perk.title}</Text>
@@ -32,7 +32,7 @@ export function PerksCard({ perks }: PerksCardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.navyCard,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     padding: Spacing.four,
     gap: Spacing.three,
   },
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   iconWrapper: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: radius.full,
     backgroundColor: colors.emberSoft,
     alignItems: 'center',
     justifyContent: 'center',

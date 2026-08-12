@@ -1,8 +1,8 @@
-import { Feather } from '@expo/vector-icons';
+import { Clock, Navigation } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Pill } from '@/components/home/pill';
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useUserLocation } from '@/hooks/use-user-location';
 import { formatDistance } from '@/lib/distance';
 import { formatRelativeShort } from '@/lib/format-time';
@@ -26,12 +26,9 @@ export function InfoCard({ venue, startsAt }: InfoCardProps) {
       <View style={styles.chipRow}>
         <Pill
           label={formatRelativeShort(new Date(startsAt))}
-          icon={<Feather name="clock" size={10} color={colors.slate} />}
+          icon={<Clock size={10} color={colors.slate} />}
         />
-        <Pill
-          label={distanceLabel}
-          icon={<Feather name="navigation" size={10} color={colors.slate} />}
-        />
+        <Pill label={distanceLabel} icon={<Navigation size={10} color={colors.slate} />} />
       </View>
     </View>
   );
@@ -40,7 +37,7 @@ export function InfoCard({ venue, startsAt }: InfoCardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.navyCard,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     padding: Spacing.four,
     marginTop: -Spacing.five,
     marginHorizontal: Spacing.four,

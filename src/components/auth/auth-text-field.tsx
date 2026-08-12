@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 
 type AuthTextFieldProps = TextInputProps & {
   label: string;
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.navyCard,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
     color: colors.mist,

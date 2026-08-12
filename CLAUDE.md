@@ -11,3 +11,7 @@
   the last one hasn't been committed yet, commit first.
 - Check `git status` at the start of every session to confirm the
   working tree matches expectations before making changes.
+
+## Design system
+- Dark mode only, by deliberate choice — light mode deferred, not
+  forgotten. Scaffold theming removed as dead code on 2026-08-12.

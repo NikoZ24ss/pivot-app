@@ -1,7 +1,7 @@
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Car, Navigation } from 'lucide-react-native';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 
 type QuickActionsRowProps = {
   address: string | null;
@@ -23,13 +23,13 @@ export function QuickActionsRow({ address }: QuickActionsRowProps) {
         onPress={handleDirections}
         disabled={!address}
         style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, !address && styles.buttonDisabled]}>
-        <Feather name="navigation" size={16} color={colors.mist} />
+        <Navigation size={16} color={colors.mist} />
         <Text style={styles.label}>Directions</Text>
       </Pressable>
       <Pressable
         onPress={handleGetRide}
         style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
-        <MaterialCommunityIcons name="car" size={18} color={colors.mist} />
+        <Car size={18} color={colors.mist} />
         <Text style={styles.label}>Get a ride</Text>
       </Pressable>
     </View>
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     backgroundColor: colors.navyCardHi,
-    borderRadius: 14,
+    borderRadius: radius.md,
     paddingVertical: Spacing.three,
   },
   buttonPressed: {

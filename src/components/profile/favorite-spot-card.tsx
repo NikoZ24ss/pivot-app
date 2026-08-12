@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Heart } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { TeamAvatar } from '@/components/home/team-avatar';
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { stripLeadingVs } from '@/lib/text';
 import type { FavoriteSpot } from '@/types/profile';
 
@@ -25,7 +25,7 @@ export function FavoriteSpotCard({ spot, onPress }: FavoriteSpotCardProps) {
           {spot.team} vs {stripLeadingVs(spot.opponent)}
         </Text>
       </View>
-      <Ionicons name="heart" size={18} color={colors.ember} />
+      <Heart size={18} color={colors.ember} fill={colors.ember} />
     </Pressable>
   );
 }
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     backgroundColor: colors.navyCard,
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: Spacing.three,
   },
   cardPressed: {

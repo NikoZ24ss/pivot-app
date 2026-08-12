@@ -1,11 +1,11 @@
-import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { CircleAlert } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MapView, { Callout, Marker } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useUserLocation } from '@/hooks/use-user-location';
 import { useWatchParties } from '@/hooks/use-watch-parties';
 import { stripLeadingVs } from '@/lib/text';
@@ -115,7 +115,7 @@ export default function MapScreen() {
       {permissionDenied && (
         <SafeAreaView style={styles.topOverlay} edges={['top']} pointerEvents="box-none">
           <View style={styles.locationNotice}>
-            <Feather name="alert-circle" size={14} color={colors.slate} />
+            <CircleAlert size={14} color={colors.slate} />
             <Text style={styles.locationNoticeText}>Location access denied — showing Orlando</Text>
           </View>
         </SafeAreaView>
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: Spacing.two,
     backgroundColor: colors.navyMid,
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.one,
   },
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.navyMid,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
   },

@@ -1,20 +1,22 @@
-import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { Bell, MapPin, Plus, Search, X } from 'lucide-react-native';
+import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 
+type LucideIcon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+
 type IconButtonProps = {
-  name: ComponentProps<typeof Feather>['name'];
+  icon: LucideIcon;
   background?: string;
   onPress?: () => void;
   showBadge?: boolean;
 };
 
-function IconButton({ name, background = colors.navyCard, onPress, showBadge }: IconButtonProps) {
+function IconButton({ icon: Icon, background = colors.navyCard, onPress, showBadge }: IconButtonProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -23,7 +25,7 @@ function IconButton({ name, background = colors.navyCard, onPress, showBadge }: 
         { backgroundColor: background },
         pressed && styles.iconButtonPressed,
       ]}>
-      <Feather name={name} size={18} color={colors.mist} />
+      <Icon size={18} color={colors.mist} />
       {showBadge && <View style={styles.badgeDot} />}
     </Pressable>
   );
@@ -64,7 +66,7 @@ export function HomeHeader({
             transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }],
           },
         ]}>
-        <Feather name="search" size={16} color={colors.slate} />
+        <Search size={16} color={colors.slate} />
         <TextInput
           autoFocus
           value={searchQuery}
@@ -74,7 +76,7 @@ export function HomeHeader({
           style={styles.searchInput}
         />
         <Pressable onPress={onToggleSearch} hitSlop={8}>
-          <Feather name="x" size={20} color={colors.mist} />
+          <X size={20} color={colors.mist} />
         </Pressable>
       </Animated.View>
     );
@@ -85,14 +87,14 @@ export function HomeHeader({
       <View>
         <Text style={styles.title}>PIVOT</Text>
         <View style={styles.locationRow}>
-          <Feather name="map-pin" size={12} color={colors.slate} />
+          <MapPin size={12} color={colors.slate} />
           <Text style={styles.locationText}>Orlando, FL</Text>
         </View>
       </View>
       <View style={styles.actions}>
-        <IconButton name="search" onPress={onToggleSearch} />
-        <IconButton name="bell" onPress={() => router.push('/alerts')} showBadge={unreadCount > 0} />
-        <IconButton name="plus" background={colors.ember} onPress={() => router.push('/host')} />
+        <IconButton icon={Search} onPress={onToggleSearch} />
+        <IconButton icon={Bell} onPress={() => router.push('/alerts')} showBadge={unreadCount > 0} />
+        <IconButton icon={Plus} background={colors.ember} onPress={() => router.push('/host')} />
       </View>
     </View>
   );
@@ -130,7 +132,7 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -143,7 +145,7 @@ const styles = StyleSheet.create({
     right: 6,
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: radius.full,
     backgroundColor: colors.ember,
     borderWidth: 1.5,
     borderColor: colors.navyCard,
@@ -156,7 +158,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.two,
     paddingHorizontal: Spacing.three,
     height: 44,
-    borderRadius: 14,
+    borderRadius: radius.md,
     backgroundColor: colors.navyCard,
   },
   searchInput: {

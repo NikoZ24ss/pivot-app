@@ -1,4 +1,4 @@
-import { colors, FontFamily } from '@/constants/theme';
+import { colors, FontFamily, radius } from '@/constants/theme';
 
 type DateTimeFieldProps = {
   value: Date;
@@ -27,7 +27,7 @@ export function DateTimeField({ value, onChange }: DateTimeFieldProps) {
       style={{
         backgroundColor: colors.navyCard,
         border: `1px solid ${colors.line}`,
-        borderRadius: 12,
+        borderRadius: radius.sm,
         padding: '14px 16px',
         color: colors.mist,
         fontFamily: FontFamily.body,

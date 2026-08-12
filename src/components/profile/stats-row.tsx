@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import type { ProfileStats } from '@/types/profile';
 
 type StatsRowProps = {
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   cell: {
     flex: 1,
     backgroundColor: colors.navyCard,
-    borderRadius: 16,
+    borderRadius: radius.md,
     paddingVertical: Spacing.three,
     alignItems: 'center',
     gap: 2,

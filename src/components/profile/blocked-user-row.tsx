@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import type { BlockedUser } from '@/types/profile';
 
 type BlockedUserRowProps = {
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: colors.navyCard,
-    borderRadius: 14,
+    borderRadius: radius.md,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
   },

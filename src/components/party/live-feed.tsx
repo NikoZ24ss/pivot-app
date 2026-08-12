@@ -1,9 +1,9 @@
-import { Feather, Ionicons } from '@expo/vector-icons';
+import { Ellipsis, Flag, Heart, Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PostActionsSheet } from '@/components/party/post-actions-sheet';
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import type { ReportReason } from '@/hooks/use-watch-party-detail';
 import { formatTimeAgo } from '@/lib/format-time';
 import type { FeedPost } from '@/types/watch-party';
@@ -112,7 +112,7 @@ export function LiveFeed({
           {submitting ? (
             <ActivityIndicator color={colors.navy} size="small" />
           ) : (
-            <Feather name="send" size={16} color={colors.navy} />
+            <Send size={16} color={colors.navy} />
           )}
         </Pressable>
       </View>
@@ -141,14 +141,10 @@ export function LiveFeed({
                         disabled={post.reportedByMe}
                         hitSlop={6}
                         style={styles.postActionIcon}>
-                        <Feather
-                          name="flag"
-                          size={13}
-                          color={post.reportedByMe ? colors.slateDim : colors.slate}
-                        />
+                        <Flag size={13} color={post.reportedByMe ? colors.slateDim : colors.slate} />
                       </Pressable>
                       <Pressable onPress={() => openBlock(post)} hitSlop={6} style={styles.postActionIcon}>
-                        <Feather name="more-horizontal" size={14} color={colors.slate} />
+                        <Ellipsis size={14} color={colors.slate} />
                       </Pressable>
                     </View>
                   )}
@@ -159,10 +155,10 @@ export function LiveFeed({
                 onPress={() => onToggleLike(post.id, post.likedByMe)}
                 hitSlop={8}
                 style={styles.likeButton}>
-                <Ionicons
-                  name={post.likedByMe ? 'heart' : 'heart-outline'}
+                <Heart
                   size={16}
                   color={post.likedByMe ? colors.ember : colors.slate}
+                  fill={post.likedByMe ? colors.ember : 'none'}
                 />
                 <Text style={[styles.likeCount, post.likedByMe && styles.likeCountActive]}>
                   {post.likeCount}
@@ -205,7 +201,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.navyCard,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 14,
+    borderRadius: radius.md,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     color: colors.mist,
@@ -216,7 +212,7 @@ const styles = StyleSheet.create({
   sendButton: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radius.full,
     backgroundColor: colors.ember,
     alignItems: 'center',
     justifyContent: 'center',
@@ -245,7 +241,7 @@ const styles = StyleSheet.create({
   postRow: {
     flexDirection: 'row',
     backgroundColor: colors.navyCard,
-    borderRadius: 14,
+    borderRadius: radius.md,
     padding: Spacing.three,
     gap: Spacing.two,
   },
