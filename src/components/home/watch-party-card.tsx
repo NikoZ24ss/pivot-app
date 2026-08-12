@@ -1,10 +1,12 @@
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Pill } from '@/components/home/pill';
 import { TeamAvatar } from '@/components/home/team-avatar';
 import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { useFavoriteStatus, useToggleFavorite } from '@/hooks/use-watch-party-detail';
 import { useUserLocation } from '@/hooks/use-user-location';
+import { useAuth } from '@/lib/auth';
 import { formatDistance } from '@/lib/distance';
 import { formatRelativeShort } from '@/lib/format-time';
 import { stripLeadingVs } from '@/lib/text';
@@ -19,6 +21,10 @@ type WatchPartyCardProps = {
 export function WatchPartyCard({ watchParty, onPress, isHostedByMe }: WatchPartyCardProps) {
   const firstPerk = watchParty.perks[0];
   const { coords: userCoords } = useUserLocation();
+  const { user } = useAuth();
+  const userId = user?.id;
+  const { data: isFavorited = false } = useFavoriteStatus(watchParty.id, userId);
+  const toggleFavorite = useToggleFavorite(watchParty.id, userId);
   const venueCoords =
     watchParty.venue?.lat != null && watchParty.venue?.lng != null
       ? { lat: watchParty.venue.lat, lng: watchParty.venue.lng }
@@ -66,8 +72,15 @@ export function WatchPartyCard({ watchParty, onPress, isHostedByMe }: WatchParty
         </View>
       </View>
 
-      <Pressable hitSlop={10} onPress={() => {}} style={styles.heartButton}>
-        <Feather name="heart" size={18} color={colors.slate} />
+      <Pressable
+        hitSlop={10}
+        onPress={() => toggleFavorite.mutate(isFavorited)}
+        style={styles.heartButton}>
+        <Ionicons
+          name={isFavorited ? 'heart' : 'heart-outline'}
+          size={18}
+          color={isFavorited ? colors.ember : colors.slate}
+        />
       </Pressable>
     </Pressable>
   );

@@ -241,6 +241,7 @@ export function useToggleFavorite(id: string, userId: string | undefined) {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: statusKey });
+      queryClient.invalidateQueries({ queryKey: ['favorite-spots', userId] });
     },
   });
 }
