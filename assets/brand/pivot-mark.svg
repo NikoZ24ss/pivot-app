@@ -1,0 +1,19 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    PIVOT mark: a geometric "P" monogram. Bold vertical stem, angular bowl
+    with a sharp diagonal cut instead of a rounded counter; the cut reads
+    as a "pivot" gesture (a turn around a fixed point) without resorting
+    to a ball, jersey number, or other generic sports-app cliche.
+
+    Built entirely from straight edges (no curves) for legibility at small
+    sizes: two closed subpaths combined with fill-rule="evenodd" so the
+    inner pentagon cuts a hole out of the outer silhouette.
+  -->
+  <rect width="1024" height="1024" fill="#0B1F33"/>
+  <path
+    fill="#FF6B35"
+    fill-rule="evenodd"
+    d="M360,200 L664,200 L664,376 L528,480 L456,480 L456,816 L360,816 Z
+       M508,256 L612,256 L612,336 L544,388 L508,388 Z"
+  />
+</svg>
