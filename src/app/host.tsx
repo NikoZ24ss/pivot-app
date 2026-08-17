@@ -1,7 +1,6 @@
-import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
-import { ChevronLeft, CircleAlert } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { ChevronLeft } from 'lucide-react-native';
+import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -16,15 +15,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthButton } from '@/components/auth/auth-button';
 import { AuthTextField } from '@/components/auth/auth-text-field';
 import { DateTimeField } from '@/components/host/date-time-field';
+import { VenueSearchField } from '@/components/host/venue-search-field';
 import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useCreateWatchParty } from '@/hooks/use-create-watch-party';
+import { useUserLocation } from '@/hooks/use-user-location';
 import { useAuth } from '@/lib/auth';
+import type { VenueSearchResult } from '@/hooks/use-venue-search';
 
 function defaultStartTime() {
   return new Date(Date.now() + 1000 * 60 * 60 * 2);
 }
-
-type LocationStatus = 'checking' | 'granted' | 'denied';
 
 export default function HostScreen() {
   const router = useRouter();
@@ -33,50 +33,23 @@ export default function HostScreen() {
 
   const [team, setTeam] = useState('');
   const [opponent, setOpponent] = useState('');
-  const [venueName, setVenueName] = useState('');
-  const [address, setAddress] = useState('');
+  const [venue, setVenue] = useState<VenueSearchResult | null>(null);
   const [perkTitle, setPerkTitle] = useState('');
   const [startsAt, setStartsAt] = useState(defaultStartTime);
 
-  const [locationStatus, setLocationStatus] = useState<LocationStatus>('checking');
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
+  // Device location is only used to bias search results toward nearby
+  // places (see VenueSearchField / useVenueSearch) — the venue's actual
+  // stored coordinates always come from the selected Google Places result,
+  // never from the device's GPS. Don't wire `coords` below into the party
+  // submission.
+  const { coords } = useUserLocation();
 
-    (async () => {
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (cancelled) return;
-        if (status !== 'granted') {
-          setLocationStatus('denied');
-          return;
-        }
-        const position = await Location.getCurrentPositionAsync({});
-        if (cancelled) return;
-        setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
-        setLocationStatus('granted');
-      } catch {
-        if (!cancelled) setLocationStatus('denied');
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const canSubmit =
-    team.trim().length > 0 &&
-    venueName.trim().length > 0 &&
-    address.trim().length > 0 &&
-    locationStatus === 'granted' &&
-    !!coords &&
-    !createWatchParty.isPending;
+  const canSubmit = team.trim().length > 0 && !!venue && !createWatchParty.isPending;
 
   async function handleSubmit() {
-    if (!user || !coords) return;
+    if (!user || !venue) return;
     setError(null);
 
     try {
@@ -84,9 +57,9 @@ export default function HostScreen() {
         hostId: user.id,
         team: team.trim(),
         opponent: opponent.trim(),
-        venueName: venueName.trim(),
-        address: address.trim(),
-        coords,
+        venueName: venue.name,
+        address: venue.address,
+        coords: { lat: venue.lat, lng: venue.lng },
         startsAt,
         perkTitle: perkTitle.trim(),
       });
@@ -123,17 +96,11 @@ export default function HostScreen() {
                 onChangeText={setOpponent}
                 placeholder="vs Miami Heat"
               />
-              <AuthTextField
-                label="Venue name"
-                value={venueName}
-                onChangeText={setVenueName}
-                placeholder="Duffy's Sports Grill"
-              />
-              <AuthTextField
-                label="Address"
-                value={address}
-                onChangeText={setAddress}
-                placeholder="123 Main St, Orlando, FL"
+              <VenueSearchField
+                selected={venue}
+                onSelect={setVenue}
+                onClear={() => setVenue(null)}
+                locationBias={coords}
               />
 
               <View>
@@ -147,15 +114,6 @@ export default function HostScreen() {
                 onChangeText={setPerkTitle}
                 placeholder="Free wings"
               />
-
-              {locationStatus === 'denied' && (
-                <View style={styles.locationNotice}>
-                  <CircleAlert size={14} color={colors.slate} />
-                  <Text style={styles.locationNoticeText}>
-                    Location needed to publish a watch party
-                  </Text>
-                </View>
-              )}
 
               {error && <Text style={styles.error}>{error}</Text>}
 
@@ -218,16 +176,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.slate,
     marginBottom: 6,
-  },
-  locationNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  locationNoticeText: {
-    fontFamily: FontFamily.body,
-    fontSize: 13,
-    color: colors.slate,
   },
   error: {
     fontFamily: FontFamily.body,
