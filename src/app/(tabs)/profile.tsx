@@ -13,10 +13,10 @@ import { colors, FontFamily, Spacing } from '@/constants/theme';
 import { useBlockedUsers, useUnblockUser } from '@/hooks/use-blocks';
 import {
   useFavoriteSpots,
+  useFavoriteTeamActions,
   useProfile,
   useProfileBadges,
   useProfileStats,
-  useUpdateFavoriteTeams,
 } from '@/hooks/use-profile';
 import { supabase } from '@/lib/supabase';
 
@@ -29,25 +29,13 @@ export default function ProfileScreen() {
   const { data: favoriteSpots = [] } = useFavoriteSpots();
   const { data: badges = [] } = useProfileBadges();
   const { data: blockedUsers = [] } = useBlockedUsers();
-  const updateFavoriteTeams = useUpdateFavoriteTeams();
+  const { addTeam, removeTeam } = useFavoriteTeamActions();
   const unblockUser = useUnblockUser();
 
   async function handleSignOut() {
     setSigningOut(true);
     await supabase.auth.signOut();
     setSigningOut(false);
-  }
-
-  function handleAddTeam(team: string) {
-    if (!profile) return;
-    const exists = profile.favoriteTeams.some((t) => t.toLowerCase() === team.toLowerCase());
-    if (exists) return;
-    updateFavoriteTeams.mutate([...profile.favoriteTeams, team]);
-  }
-
-  function handleRemoveTeam(team: string) {
-    if (!profile) return;
-    updateFavoriteTeams.mutate(profile.favoriteTeams.filter((t) => t !== team));
   }
 
   if (isPending) {
@@ -81,8 +69,8 @@ export default function ProfileScreen() {
           <View style={styles.section}>
             <FollowingSection
               teams={profile.favoriteTeams}
-              onAddTeam={handleAddTeam}
-              onRemoveTeam={handleRemoveTeam}
+              onAddTeam={addTeam}
+              onRemoveTeam={removeTeam}
             />
           </View>
 

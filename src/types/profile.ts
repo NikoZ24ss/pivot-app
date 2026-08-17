@@ -3,6 +3,7 @@ export type Profile = {
   avatarColor: string;
   favoriteTeams: string[];
   memberSince: string;
+  onboardingCompleted: boolean;
 };
 
 export type ProfileStats = {

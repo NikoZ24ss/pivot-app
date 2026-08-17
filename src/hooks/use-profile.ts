@@ -9,6 +9,7 @@ type ProfileRow = {
   avatar_color: string;
   favorite_teams: string[] | null;
   member_since: string;
+  onboarding_completed: boolean;
 };
 
 const profileKey = (userId: string | undefined) => ['profile', userId];
@@ -16,7 +17,7 @@ const profileKey = (userId: string | undefined) => ['profile', userId];
 async function fetchProfile(userId: string): Promise<Profile> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('display_name, avatar_color, favorite_teams, member_since')
+    .select('display_name, avatar_color, favorite_teams, member_since, onboarding_completed')
     .eq('id', userId)
     .single()
     .returns<ProfileRow>();
@@ -28,6 +29,7 @@ async function fetchProfile(userId: string): Promise<Profile> {
     avatarColor: data.avatar_color,
     favoriteTeams: data.favorite_teams ?? [],
     memberSince: data.member_since,
+    onboardingCompleted: data.onboarding_completed,
   };
 }
 
@@ -51,6 +53,47 @@ export function useUpdateFavoriteTeams() {
     mutationFn: async (teams: string[]) => {
       if (!userId) throw new Error('Not signed in.');
       const { error } = await supabase.from('profiles').update({ favorite_teams: teams }).eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: profileKey(userId) });
+    },
+  });
+}
+
+// Single source of truth for add/remove semantics (case-insensitive dedup on
+// add) so Profile's Following section and onboarding's team step can't drift.
+export function useFavoriteTeamActions() {
+  const { data: profile } = useProfile();
+  const updateFavoriteTeams = useUpdateFavoriteTeams();
+
+  function addTeam(team: string) {
+    if (!profile) return;
+    const exists = profile.favoriteTeams.some((t) => t.toLowerCase() === team.toLowerCase());
+    if (exists) return;
+    updateFavoriteTeams.mutate([...profile.favoriteTeams, team]);
+  }
+
+  function removeTeam(team: string) {
+    if (!profile) return;
+    updateFavoriteTeams.mutate(profile.favoriteTeams.filter((t) => t !== team));
+  }
+
+  return { teams: profile?.favoriteTeams ?? [], addTeam, removeTeam };
+}
+
+export function useCompleteOnboarding() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const userId = user?.id;
+
+  return useMutation({
+    mutationFn: async () => {
+      if (!userId) throw new Error('Not signed in.');
+      const { error } = await supabase
+        .from('profiles')
+        .update({ onboarding_completed: true })
+        .eq('id', userId);
       if (error) throw error;
     },
     onSuccess: () => {

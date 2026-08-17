@@ -17,23 +17,37 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
 import { LoadingScreen } from '@/components/loading-screen';
+import { useProfile } from '@/hooks/use-profile';
 import { AuthProvider, useAuth } from '@/lib/auth';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
   const { session, loading } = useAuth();
+  // Only fetches once signed in (see useProfile's `enabled`), so this stays
+  // pending forever for signed-out users -- gate on `session` below, not on
+  // profilePending alone, or signed-out users would hang on LoadingScreen.
+  const { data: profile, isPending: profilePending } = useProfile();
 
   if (loading) {
     return <LoadingScreen />;
   }
 
+  if (session && profilePending) {
+    return <LoadingScreen />;
+  }
+
+  const needsOnboarding = !!session && profile?.onboardingCompleted === false;
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!session && !needsOnboarding}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="party/[id]" options={{ presentation: 'card' }} />
         <Stack.Screen name="host" options={{ presentation: 'modal' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={needsOnboarding}>
+        <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />
