@@ -16,7 +16,7 @@ type VenueSearchFieldProps = {
 
 export function VenueSearchField({ selected, onSelect, onClear, locationBias }: VenueSearchFieldProps) {
   const [query, setQuery] = useState('');
-  const { results, isSearching } = useVenueSearch(query, locationBias);
+  const { results, isSearching, error } = useVenueSearch(query, locationBias);
 
   if (selected) {
     return (
@@ -61,6 +61,10 @@ export function VenueSearchField({ selected, onSelect, onClear, locationBias }: 
         {isSearching && <ActivityIndicator size="small" color={colors.slate} />}
       </View>
 
+      {showDropdown && !isSearching && error && (
+        <Text style={styles.errorText}>Search failed — check your connection</Text>
+      )}
+
       {showDropdown && results.length > 0 && (
         <View style={styles.dropdown}>
           {results.map((place, index) => (
@@ -83,7 +87,7 @@ export function VenueSearchField({ selected, onSelect, onClear, locationBias }: 
         </View>
       )}
 
-      {showDropdown && !isSearching && results.length === 0 && query.trim().length >= 3 && (
+      {showDropdown && !isSearching && !error && results.length === 0 && query.trim().length >= 3 && (
         <Text style={styles.emptyText}>No venues found</Text>
       )}
     </View>
@@ -152,6 +156,12 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.body,
     fontSize: 13,
     color: colors.slateDim,
+    paddingHorizontal: 2,
+  },
+  errorText: {
+    fontFamily: FontFamily.body,
+    fontSize: 13,
+    color: colors.ember,
     paddingHorizontal: 2,
   },
   selectedCard: {
