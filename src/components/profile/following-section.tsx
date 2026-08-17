@@ -1,8 +1,8 @@
-import { Feather } from '@expo/vector-icons';
+import { Check, Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 
 type FollowingSectionProps = {
   teams: string[];
@@ -31,7 +31,7 @@ export function FollowingSection({ teams, onAddTeam, onRemoveTeam }: FollowingSe
           <View key={team} style={styles.chip}>
             <Text style={styles.chipLabel}>{team}</Text>
             <Pressable onPress={() => onRemoveTeam(team)} hitSlop={8}>
-              <Feather name="x" size={12} color={colors.slate} />
+              <X size={12} color={colors.slate} />
             </Pressable>
           </View>
         ))}
@@ -49,14 +49,14 @@ export function FollowingSection({ teams, onAddTeam, onRemoveTeam }: FollowingSe
               returnKeyType="done"
             />
             <Pressable onPress={handleSubmit} hitSlop={8}>
-              <Feather name="check" size={16} color={colors.ember} />
+              <Check size={16} color={colors.ember} />
             </Pressable>
           </View>
         ) : (
           <Pressable
             onPress={() => setAdding(true)}
             style={({ pressed }) => [styles.addChip, pressed && styles.addChipPressed]}>
-            <Feather name="plus" size={14} color={colors.mist} />
+            <Plus size={14} color={colors.mist} />
           </Pressable>
         )}
       </View>
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: colors.navyCard,
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.one + 2,
   },
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   addChip: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.full,
     backgroundColor: colors.navyCard,
     borderWidth: 1,
     borderColor: colors.line,
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: colors.navyCard,
-    borderRadius: 999,
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.line,
     paddingHorizontal: Spacing.three,

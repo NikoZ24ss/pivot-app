@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 
-import { colors, FontFamily } from '@/constants/theme';
+import { colors, FontFamily, radius } from '@/constants/theme';
 
 type PillVariant = 'neutral' | 'emberSoft' | 'emberSolid' | 'onGradient' | 'gold' | 'blue';
 
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: radius.full,
   },
   label: {
     fontFamily: FontFamily.mono,

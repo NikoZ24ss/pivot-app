@@ -2,7 +2,7 @@ import DateTimePicker, { type DateTimePickerEvent } from '@react-native-communit
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 
 type DateTimeFieldProps = {
   value: Date;
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.navyCard,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
   },

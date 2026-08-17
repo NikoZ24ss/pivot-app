@@ -25,3 +25,8 @@ export type ProfileBadge = {
   description: string | null;
   earned: boolean;
 };
+
+export type BlockedUser = {
+  userId: string;
+  displayName: string;
+};

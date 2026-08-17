@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
 import { LoadingScreen } from '@/components/loading-screen';
@@ -66,6 +67,9 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        {/* App is dark-only by deliberate choice (see CLAUDE.md) -- light status
+            bar content everywhere, not per-screen, so it never mismatches. */}
+        <StatusBar style="light" />
         <RootNavigator />
       </AuthProvider>
     </QueryClientProvider>

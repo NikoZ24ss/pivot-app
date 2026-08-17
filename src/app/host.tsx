@@ -1,6 +1,6 @@
-import { Feather } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
+import { ChevronLeft, CircleAlert } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -16,7 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthButton } from '@/components/auth/auth-button';
 import { AuthTextField } from '@/components/auth/auth-text-field';
 import { DateTimeField } from '@/components/host/date-time-field';
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useCreateWatchParty } from '@/hooks/use-create-watch-party';
 import { useAuth } from '@/lib/auth';
 
@@ -107,7 +107,7 @@ export default function HostScreen() {
               onPress={() => router.back()}
               hitSlop={8}
               style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}>
-              <Feather name="chevron-left" size={22} color={colors.mist} />
+              <ChevronLeft size={22} color={colors.mist} />
             </Pressable>
             <Text style={styles.title}>Host a Watch Party</Text>
           </View>
@@ -150,7 +150,7 @@ export default function HostScreen() {
 
               {locationStatus === 'denied' && (
                 <View style={styles.locationNotice}>
-                  <Feather name="alert-circle" size={14} color={colors.slate} />
+                  <CircleAlert size={14} color={colors.slate} />
                   <Text style={styles.locationNoticeText}>
                     Location needed to publish a watch party
                   </Text>
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   backButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radius.full,
     backgroundColor: colors.navyCard,
     alignItems: 'center',
     justifyContent: 'center',

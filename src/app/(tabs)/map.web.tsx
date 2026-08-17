@@ -1,11 +1,12 @@
-import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { Info } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TeamAvatar } from '@/components/home/team-avatar';
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { CrowdEnergyBadge } from '@/components/map/crowd-energy-badge';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useUserLocation } from '@/hooks/use-user-location';
 import { useWatchParties } from '@/hooks/use-watch-parties';
 import { formatDistance, haversineMiles } from '@/lib/distance';
@@ -45,7 +46,7 @@ export default function MapScreen() {
             <View style={styles.header}>
               <Text style={styles.title}>Map</Text>
               <View style={styles.notice}>
-                <Feather name="info" size={14} color={colors.slate} />
+                <Info size={14} color={colors.slate} />
                 <Text style={styles.noticeText}>
                   Live map view available in the mobile app — showing nearby watch parties as a
                   list here instead.
@@ -94,6 +95,9 @@ function MapListRow({ watchParty, distanceLabel, onPress }: MapListRowProps) {
         <Text style={styles.rowSubtitle} numberOfLines={1}>
           vs {stripLeadingVs(watchParty.opponent)} · {watchParty.venue?.name ?? 'Venue TBA'}
         </Text>
+        <View style={styles.rowBadgeRow}>
+          <CrowdEnergyBadge attendeeCount={watchParty.attendeeCount} />
+        </View>
       </View>
       <Text style={styles.rowDistance}>{distanceLabel}</Text>
     </Pressable>
@@ -128,7 +132,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: Spacing.two,
     backgroundColor: colors.navyCard,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     padding: Spacing.three,
   },
   noticeText: {
@@ -147,7 +151,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     backgroundColor: colors.navyCard,
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: Spacing.three,
   },
   rowPressed: {
@@ -166,6 +170,10 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.body,
     fontSize: 13,
     color: colors.slate,
+  },
+  rowBadgeRow: {
+    flexDirection: 'row',
+    marginTop: 2,
   },
   rowDistance: {
     fontFamily: FontFamily.mono,

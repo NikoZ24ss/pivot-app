@@ -4,11 +4,13 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgesGrid } from '@/components/profile/badges-grid';
+import { BlockedUserRow } from '@/components/profile/blocked-user-row';
 import { FavoriteSpotCard } from '@/components/profile/favorite-spot-card';
 import { FollowingSection } from '@/components/profile/following-section';
 import { ProfileHeader } from '@/components/profile/profile-header';
 import { StatsRow } from '@/components/profile/stats-row';
 import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { useBlockedUsers, useUnblockUser } from '@/hooks/use-blocks';
 import {
   useFavoriteSpots,
   useProfile,
@@ -26,7 +28,9 @@ export default function ProfileScreen() {
   const { data: stats } = useProfileStats();
   const { data: favoriteSpots = [] } = useFavoriteSpots();
   const { data: badges = [] } = useProfileBadges();
+  const { data: blockedUsers = [] } = useBlockedUsers();
   const updateFavoriteTeams = useUpdateFavoriteTeams();
+  const unblockUser = useUnblockUser();
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -95,6 +99,24 @@ export default function ProfileScreen() {
                     onPress={() =>
                       router.push({ pathname: '/party/[id]', params: { id: spot.watchPartyId } })
                     }
+                  />
+                ))}
+              </View>
+            )}
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Blocked users</Text>
+            {blockedUsers.length === 0 ? (
+              <Text style={styles.emptyText}>You haven&apos;t blocked anyone.</Text>
+            ) : (
+              <View style={styles.spotList}>
+                {blockedUsers.map((blocked) => (
+                  <BlockedUserRow
+                    key={blocked.userId}
+                    user={blocked}
+                    onUnblock={() => unblockUser.mutate(blocked.userId)}
+                    unblocking={unblockUser.isPending && unblockUser.variables === blocked.userId}
                   />
                 ))}
               </View>

@@ -1,7 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
+import { colors } from '@/constants/theme';
+import { useBlockedUsers } from '@/hooks/use-blocks';
 import { supabase } from '@/lib/supabase';
-import type { FeedPost, WatchPartyDetail } from '@/types/watch-party';
+import type { AttendeePreview, FeedPost, WatchPartyDetail } from '@/types/watch-party';
+
+export const REPORT_REASONS = ['Spam', 'Harassment', 'Inappropriate', 'Other'] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
 
 type WatchPartyDetailRow = {
   id: string;
@@ -27,6 +33,7 @@ type FeedPostRow = {
 
 const partyKey = (id: string) => ['party-detail', id];
 const attendeeCountKey = (id: string) => ['party-attendee-count', id];
+const attendeesPreviewKey = (id: string, limit: number) => ['party-attendees-preview', id, limit];
 const rsvpStatusKey = (id: string, userId: string | undefined) => ['party-rsvp-status', id, userId];
 const favoriteStatusKey = (id: string, userId: string | undefined) => [
   'party-favorite-status',
@@ -87,6 +94,37 @@ export function useAttendeeCount(id: string) {
   });
 }
 
+type AttendeePreviewRow = {
+  user_id: string;
+  profiles: { display_name: string; avatar_color: string } | null;
+};
+
+async function fetchAttendeesPreview(id: string, limit: number): Promise<AttendeePreview[]> {
+  const { data, error } = await supabase
+    .from('rsvps')
+    .select('user_id, profiles(display_name, avatar_color)')
+    .eq('watch_party_id', id)
+    .order('created_at', { ascending: true })
+    .limit(limit)
+    .returns<AttendeePreviewRow[]>();
+
+  if (error) throw error;
+
+  return (data ?? []).map((row) => ({
+    userId: row.user_id,
+    displayName: row.profiles?.display_name ?? 'Someone',
+    avatarColor: row.profiles?.avatar_color ?? colors.slateDim,
+  }));
+}
+
+export function useAttendeesPreview(id: string | undefined, limit = 4) {
+  return useQuery({
+    queryKey: attendeesPreviewKey(id ?? '', limit),
+    queryFn: () => fetchAttendeesPreview(id as string, limit),
+    enabled: !!id,
+  });
+}
+
 async function fetchHasRow(
   table: 'rsvps' | 'favorites' | 'vip_reservations',
   watchPartyId: string,
@@ -141,17 +179,17 @@ async function fetchFeedPosts(watchPartyId: string, userId: string | undefined):
   if (!rows || rows.length === 0) return [];
 
   let likedPostIds = new Set<string>();
+  let reportedPostIds = new Set<string>();
   if (userId) {
-    const { data: likeRows, error: likeError } = await supabase
-      .from('feed_likes')
-      .select('post_id')
-      .eq('user_id', userId)
-      .in(
-        'post_id',
-        rows.map((row) => row.id),
-      );
+    const postIds = rows.map((row) => row.id);
+    const [{ data: likeRows, error: likeError }, { data: reportRows, error: reportError }] = await Promise.all([
+      supabase.from('feed_likes').select('post_id').eq('user_id', userId).in('post_id', postIds),
+      supabase.from('reports').select('post_id').eq('reporter_id', userId).in('post_id', postIds),
+    ]);
     if (likeError) throw likeError;
+    if (reportError) throw reportError;
     likedPostIds = new Set((likeRows ?? []).map((row) => row.post_id));
+    reportedPostIds = new Set((reportRows ?? []).map((row) => row.post_id));
   }
 
   return rows.map((row) => ({
@@ -162,13 +200,19 @@ async function fetchFeedPosts(watchPartyId: string, userId: string | undefined):
     posterName: row.poster?.display_name ?? 'Someone',
     likeCount: row.likes?.[0]?.count ?? 0,
     likedByMe: likedPostIds.has(row.id),
+    reportedByMe: reportedPostIds.has(row.id),
   }));
 }
 
 export function useFeedPosts(id: string, userId: string | undefined) {
+  const { data: blockedUsers } = useBlockedUsers();
+  const blockedUserIds = useMemo(() => new Set((blockedUsers ?? []).map((u) => u.userId)), [blockedUsers]);
+
   return useQuery({
     queryKey: feedKey(id, userId),
     queryFn: () => fetchFeedPosts(id, userId),
+    select: (posts) =>
+      blockedUserIds.size > 0 ? posts.filter((post) => !blockedUserIds.has(post.userId)) : posts,
   });
 }
 
@@ -241,6 +285,7 @@ export function useToggleFavorite(id: string, userId: string | undefined) {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: statusKey });
+      queryClient.invalidateQueries({ queryKey: ['favorite-spots', userId] });
     },
   });
 }
@@ -278,10 +323,35 @@ export function usePostToFeed(id: string, userId: string | undefined) {
       const { error } = await supabase
         .from('feed_posts')
         .insert({ watch_party_id: id, user_id: userId, message });
-      if (error) throw error;
+      if (error) {
+        if (error.code === 'P0001') {
+          throw new Error("That message can't be posted — please revise it.");
+        }
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['party-feed', id] });
+    },
+  });
+}
+
+export function useReportPost(id: string, userId: string | undefined) {
+  const queryClient = useQueryClient();
+  const listKey = feedKey(id, userId);
+
+  return useMutation({
+    mutationFn: async ({ postId, reason }: { postId: string; reason: ReportReason }) => {
+      if (!userId) throw new Error('Not signed in.');
+      const { error } = await supabase
+        .from('reports')
+        .insert({ post_id: postId, reporter_id: userId, reason });
+      if (error) throw error;
+    },
+    onSuccess: (_data, { postId }) => {
+      queryClient.setQueryData<FeedPost[]>(listKey, (old) =>
+        (old ?? []).map((post) => (post.id === postId ? { ...post, reportedByMe: true } : post)),
+      );
     },
   });
 }

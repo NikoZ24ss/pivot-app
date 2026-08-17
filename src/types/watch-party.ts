@@ -40,6 +40,12 @@ export type WatchPartyDetail = {
   perks: WatchPartyDetailPerk[];
 };
 
+export type AttendeePreview = {
+  userId: string;
+  displayName: string;
+  avatarColor: string;
+};
+
 export type FeedPost = {
   id: string;
   message: string;
@@ -48,4 +54,5 @@ export type FeedPost = {
   posterName: string;
   likeCount: number;
   likedByMe: boolean;
+  reportedByMe: boolean;
 };

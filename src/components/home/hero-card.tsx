@@ -1,9 +1,9 @@
-import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Users } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Pill } from '@/components/home/pill';
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { formatKickoffCountdown } from '@/lib/format-time';
 import { stripLeadingVs } from '@/lib/text';
 import type { WatchParty } from '@/types/watch-party';
@@ -31,7 +31,7 @@ export function HeroCard({ watchParty }: HeroCardProps) {
         <Pill
           label={`${watchParty.attendeeCount} going`}
           variant="onGradient"
-          icon={<Feather name="users" size={11} color={colors.mist} />}
+          icon={<Users size={11} color={colors.mist} />}
         />
       </View>
     </LinearGradient>
@@ -40,7 +40,7 @@ export function HeroCard({ watchParty }: HeroCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: radius.xl,
     padding: Spacing.four,
     gap: Spacing.two,
   },

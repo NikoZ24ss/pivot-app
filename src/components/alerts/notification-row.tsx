@@ -1,7 +1,7 @@
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Bell, Flame, Medal, Trophy, Users } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { formatTimeAgo } from '@/lib/format-time';
 import type { AppNotification } from '@/types/notification';
 
@@ -11,15 +11,15 @@ function NotificationIcon({ kind }: { kind: string }) {
 
   switch (kind) {
     case 'flame':
-      return <MaterialCommunityIcons name="fire" size={size} color={color} />;
+      return <Flame size={size} color={color} />;
     case 'users':
-      return <Feather name="users" size={size} color={color} />;
+      return <Users size={size} color={color} />;
     case 'trophy':
-      return <MaterialCommunityIcons name="trophy" size={size} color={color} />;
+      return <Trophy size={size} color={color} />;
     case 'award':
-      return <MaterialCommunityIcons name="medal" size={size} color={color} />;
+      return <Medal size={size} color={color} />;
     default:
-      return <Feather name="bell" size={size} color={color} />;
+      return <Bell size={size} color={color} />;
   }
 }
 
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.three,
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: Spacing.three,
   },
   cardPressed: {
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radius.full,
     backgroundColor: colors.emberSoft,
     alignItems: 'center',
     justifyContent: 'center',
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   unreadDot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: radius.full,
     backgroundColor: colors.ember,
     marginTop: 6,
   },

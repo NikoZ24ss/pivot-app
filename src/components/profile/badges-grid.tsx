@@ -2,7 +2,7 @@ import { Flame, Lock, MapPin, Navigation2, Star, Trophy, Users } from 'lucide-re
 import type { ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import type { ProfileBadge } from '@/types/profile';
 
 type LucideIcon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -70,14 +70,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: colors.navyCard,
-    borderRadius: 16,
+    borderRadius: radius.md,
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.one,
   },
   iconCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },

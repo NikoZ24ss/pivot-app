@@ -1,10 +1,12 @@
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Clock, Crown, Gift, Heart, Navigation } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Pill } from '@/components/home/pill';
 import { TeamAvatar } from '@/components/home/team-avatar';
-import { colors, FontFamily, Spacing } from '@/constants/theme';
+import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
+import { useFavoriteStatus, useToggleFavorite } from '@/hooks/use-watch-party-detail';
 import { useUserLocation } from '@/hooks/use-user-location';
+import { useAuth } from '@/lib/auth';
 import { formatDistance } from '@/lib/distance';
 import { formatRelativeShort } from '@/lib/format-time';
 import { stripLeadingVs } from '@/lib/text';
@@ -19,6 +21,10 @@ type WatchPartyCardProps = {
 export function WatchPartyCard({ watchParty, onPress, isHostedByMe }: WatchPartyCardProps) {
   const firstPerk = watchParty.perks[0];
   const { coords: userCoords } = useUserLocation();
+  const { user } = useAuth();
+  const userId = user?.id;
+  const { data: isFavorited = false } = useFavoriteStatus(watchParty.id, userId);
+  const toggleFavorite = useToggleFavorite(watchParty.id, userId);
   const venueCoords =
     watchParty.venue?.lat != null && watchParty.venue?.lng != null
       ? { lat: watchParty.venue.lat, lng: watchParty.venue.lng }
@@ -36,9 +42,7 @@ export function WatchPartyCard({ watchParty, onPress, isHostedByMe }: WatchParty
           <Text style={styles.team} numberOfLines={1}>
             {watchParty.team}
           </Text>
-          {watchParty.isVip && (
-            <MaterialCommunityIcons name="crown" size={14} color={colors.gold} />
-          )}
+          {watchParty.isVip && <Crown size={14} color={colors.gold} />}
           {watchParty.isLive && <Pill label="LIVE SOON" variant="emberSolid" />}
           {isHostedByMe && <Pill label="HOSTED BY YOU" variant="blue" />}
         </View>
@@ -48,26 +52,30 @@ export function WatchPartyCard({ watchParty, onPress, isHostedByMe }: WatchParty
         </Text>
 
         <View style={styles.chipRow}>
-          <Pill
-            label={distanceLabel}
-            icon={<Feather name="navigation" size={10} color={colors.slate} />}
-          />
+          <Pill label={distanceLabel} icon={<Navigation size={10} color={colors.slate} />} />
           <Pill
             label={formatRelativeShort(new Date(watchParty.startsAt))}
-            icon={<Feather name="clock" size={10} color={colors.slate} />}
+            icon={<Clock size={10} color={colors.slate} />}
           />
           {firstPerk && (
             <Pill
               label={firstPerk.title}
               variant="emberSoft"
-              icon={<Feather name="gift" size={10} color={colors.ember} />}
+              icon={<Gift size={10} color={colors.ember} />}
             />
           )}
         </View>
       </View>
 
-      <Pressable hitSlop={10} onPress={() => {}} style={styles.heartButton}>
-        <Feather name="heart" size={18} color={colors.slate} />
+      <Pressable
+        hitSlop={10}
+        onPress={() => toggleFavorite.mutate(isFavorited)}
+        style={styles.heartButton}>
+        <Heart
+          size={18}
+          color={isFavorited ? colors.ember : colors.slate}
+          fill={isFavorited ? colors.ember : 'none'}
+        />
       </Pressable>
     </Pressable>
   );
@@ -79,7 +87,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: Spacing.three,
     backgroundColor: colors.navyCard,
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: Spacing.three,
   },
   cardPressed: {
