@@ -30,6 +30,9 @@ export function WatchPartyCard({ watchParty, onPress, isHostedByMe }: WatchParty
       ? { lat: watchParty.venue.lat, lng: watchParty.venue.lng }
       : null;
   const distanceLabel = formatDistance(userCoords, venueCoords);
+  const opponentLabel = stripLeadingVs(watchParty.opponent);
+  const venueLabel = watchParty.venue?.name ?? 'Venue TBA';
+  const subtitle = opponentLabel ? `vs ${opponentLabel} · ${venueLabel}` : venueLabel;
 
   return (
     <Pressable
@@ -48,7 +51,7 @@ export function WatchPartyCard({ watchParty, onPress, isHostedByMe }: WatchParty
         </View>
 
         <Text style={styles.subtitle} numberOfLines={1}>
-          vs {stripLeadingVs(watchParty.opponent)} · {watchParty.venue?.name ?? 'Venue TBA'}
+          {subtitle}
         </Text>
 
         <View style={styles.chipRow}>

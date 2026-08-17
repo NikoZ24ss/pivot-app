@@ -83,6 +83,10 @@ type MapListRowProps = {
 };
 
 function MapListRow({ watchParty, distanceLabel, onPress }: MapListRowProps) {
+  const opponentLabel = stripLeadingVs(watchParty.opponent);
+  const venueLabel = watchParty.venue?.name ?? 'Venue TBA';
+  const subtitle = opponentLabel ? `vs ${opponentLabel} · ${venueLabel}` : venueLabel;
+
   return (
     <Pressable
       onPress={onPress}
@@ -93,7 +97,7 @@ function MapListRow({ watchParty, distanceLabel, onPress }: MapListRowProps) {
           {watchParty.team}
         </Text>
         <Text style={styles.rowSubtitle} numberOfLines={1}>
-          vs {stripLeadingVs(watchParty.opponent)} · {watchParty.venue?.name ?? 'Venue TBA'}
+          {subtitle}
         </Text>
         <View style={styles.rowBadgeRow}>
           <CrowdEnergyBadge attendeeCount={watchParty.attendeeCount} />

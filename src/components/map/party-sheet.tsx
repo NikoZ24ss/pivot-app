@@ -6,7 +6,7 @@ import { CrowdEnergyBadge } from '@/components/map/crowd-energy-badge';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useAttendeesPreview } from '@/hooks/use-watch-party-detail';
-import { stripLeadingVs } from '@/lib/text';
+import { formatMatchup } from '@/lib/text';
 import type { WatchParty } from '@/types/watch-party';
 
 type PartySheetProps = {
@@ -32,7 +32,7 @@ export function PartySheet({ party, onClose }: PartySheetProps) {
         {party?.venue?.name ?? 'Venue TBA'}
       </Text>
       <Text style={styles.matchup} numberOfLines={1}>
-        {party?.team} vs {stripLeadingVs(party?.opponent ?? '')}
+        {party ? formatMatchup(party.team, party.opponent) : ''}
       </Text>
 
       <View style={styles.badgeRow}>
