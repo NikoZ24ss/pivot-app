@@ -14,7 +14,7 @@ export type ProfileStats = {
 export type FavoriteSpot = {
   watchPartyId: string;
   team: string;
-  opponent: string;
+  opponent: string | null;
   venueName: string | null;
 };
 

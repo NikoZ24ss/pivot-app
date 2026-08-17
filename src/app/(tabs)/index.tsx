@@ -30,7 +30,7 @@ export default function HomeScreen() {
     return parties.filter(
       (party) =>
         party.team.toLowerCase().includes(query) ||
-        party.opponent.toLowerCase().includes(query) ||
+        (party.opponent ?? '').toLowerCase().includes(query) ||
         (party.venue?.name ?? '').toLowerCase().includes(query),
     );
   }, [parties, searchQuery]);

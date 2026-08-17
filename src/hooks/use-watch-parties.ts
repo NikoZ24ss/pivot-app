@@ -7,7 +7,7 @@ type WatchPartyRow = {
   id: string;
   host_id: string;
   team: string;
-  opponent: string;
+  opponent: string | null;
   starts_at: string;
   is_vip: boolean;
   is_live: boolean;

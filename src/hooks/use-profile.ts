@@ -145,7 +145,7 @@ type FavoriteSpotRow = {
   watch_party: {
     id: string;
     team: string;
-    opponent: string;
+    opponent: string | null;
     venue: { name: string } | null;
   } | null;
 };

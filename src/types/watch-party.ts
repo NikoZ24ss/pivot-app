@@ -13,7 +13,7 @@ export type WatchParty = {
   id: string;
   hostId: string;
   team: string;
-  opponent: string;
+  opponent: string | null;
   startsAt: string;
   isVip: boolean;
   isLive: boolean;
@@ -31,7 +31,7 @@ export type WatchPartyDetail = {
   id: string;
   hostId: string;
   team: string;
-  opponent: string;
+  opponent: string | null;
   startsAt: string;
   isVip: boolean;
   isLive: boolean;

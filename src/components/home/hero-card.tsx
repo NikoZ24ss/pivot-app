@@ -13,6 +13,8 @@ type HeroCardProps = {
 };
 
 export function HeroCard({ watchParty }: HeroCardProps) {
+  const opponentLabel = stripLeadingVs(watchParty.opponent);
+
   return (
     <LinearGradient
       colors={[colors.blue, colors.navyCardHi]}
@@ -24,7 +26,13 @@ export function HeroCard({ watchParty }: HeroCardProps) {
         {watchParty.isLive && <Pill label="LIVE SOON" variant="emberSolid" />}
       </View>
       <Text style={styles.matchup} numberOfLines={2}>
-        {watchParty.team} <Text style={styles.vs}>vs</Text> {stripLeadingVs(watchParty.opponent)}
+        {opponentLabel ? (
+          <>
+            {watchParty.team} <Text style={styles.vs}>vs</Text> {opponentLabel}
+          </>
+        ) : (
+          watchParty.team
+        )}
       </Text>
       <View style={styles.footer}>
         <Text style={styles.kickoff}>{formatKickoffCountdown(new Date(watchParty.startsAt))}</Text>

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { TeamAvatar } from '@/components/home/team-avatar';
 import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
-import { stripLeadingVs } from '@/lib/text';
+import { formatMatchup } from '@/lib/text';
 import type { FavoriteSpot } from '@/types/profile';
 
 type FavoriteSpotCardProps = {
@@ -22,7 +22,7 @@ export function FavoriteSpotCard({ spot, onPress }: FavoriteSpotCardProps) {
           {spot.venueName ?? 'Venue TBA'}
         </Text>
         <Text style={styles.matchup} numberOfLines={1}>
-          {spot.team} vs {stripLeadingVs(spot.opponent)}
+          {formatMatchup(spot.team, spot.opponent)}
         </Text>
       </View>
       <Heart size={18} color={colors.ember} fill={colors.ember} />

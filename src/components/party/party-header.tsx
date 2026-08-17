@@ -10,7 +10,7 @@ import { stripLeadingVs } from '@/lib/text';
 
 type PartyHeaderProps = {
   team: string;
-  opponent: string;
+  opponent: string | null;
   teamColor: string;
   isLive: boolean;
   isVip: boolean;
@@ -32,6 +32,7 @@ export function PartyHeader({
   onToggleFavorite,
 }: PartyHeaderProps) {
   const router = useRouter();
+  const opponentLabel = stripLeadingVs(opponent);
 
   return (
     <LinearGradient colors={[teamColor, colors.navy]} style={styles.gradient}>
@@ -70,7 +71,7 @@ export function PartyHeader({
         <Text style={styles.team} numberOfLines={2}>
           {team}
         </Text>
-        <Text style={styles.opponent}>vs {stripLeadingVs(opponent)}</Text>
+        {opponentLabel ? <Text style={styles.opponent}>vs {opponentLabel}</Text> : null}
       </View>
     </LinearGradient>
   );
