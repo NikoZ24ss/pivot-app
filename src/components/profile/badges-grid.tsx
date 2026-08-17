@@ -1,6 +1,6 @@
 import { Flame, Lock, MapPin, Navigation2, Star, Trophy, Users } from 'lucide-react-native';
 import type { ComponentType } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import type { ProfileBadge } from '@/types/profile';
@@ -18,17 +18,25 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
 
 type BadgesGridProps = {
   badges: ProfileBadge[];
+  isPending?: boolean;
+  isError?: boolean;
 };
 
-export function BadgesGrid({ badges }: BadgesGridProps) {
+export function BadgesGrid({ badges, isPending, isError }: BadgesGridProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Badges</Text>
-      <View style={styles.grid}>
-        {badges.map((badge) => (
-          <BadgeCell key={badge.id} badge={badge} />
-        ))}
-      </View>
+      {isPending ? (
+        <ActivityIndicator size="small" color={colors.slate} />
+      ) : isError ? (
+        <Text style={styles.stateErrorText}>Couldn&apos;t load badges.</Text>
+      ) : (
+        <View style={styles.grid}>
+          {badges.map((badge) => (
+            <BadgeCell key={badge.id} badge={badge} />
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -97,5 +105,10 @@ const styles = StyleSheet.create({
   },
   nameLocked: {
     color: colors.slateDim,
+  },
+  stateErrorText: {
+    fontFamily: FontFamily.body,
+    fontSize: 13,
+    color: colors.ember,
   },
 });

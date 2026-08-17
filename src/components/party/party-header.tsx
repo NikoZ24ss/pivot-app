@@ -15,7 +15,7 @@ type PartyHeaderProps = {
   isLive: boolean;
   isVip: boolean;
   isHostedByMe: boolean;
-  attendeeCount: number;
+  attendeeCount: number | null;
   isFavorited: boolean;
   onToggleFavorite: () => void;
 };
@@ -62,7 +62,7 @@ export function PartyHeader({
             />
           )}
           <Pill
-            label={`${attendeeCount} going`}
+            label={`${attendeeCount === null ? '—' : attendeeCount} going`}
             variant="onGradient"
             icon={<Users size={11} color={colors.mist} />}
           />

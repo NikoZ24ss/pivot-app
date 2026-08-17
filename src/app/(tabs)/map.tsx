@@ -1,6 +1,14 @@
-import { CircleAlert } from 'lucide-react-native';
+import { CircleAlert, X } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -48,7 +56,7 @@ const DARK_MAP_STYLE = [
 ];
 
 export default function MapScreen() {
-  const { data } = useWatchParties();
+  const { data, isPending, isError, refetch } = useWatchParties();
   const { coords: userCoords, permissionDenied } = useUserLocation();
 
   const parties = useMemo(
@@ -58,7 +66,18 @@ export default function MapScreen() {
 
   const mapRef = useRef<MapView>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [errorDismissed, setErrorDismissed] = useState(false);
+  const [lastIsError, setLastIsError] = useState(isError);
   const selectedParty = parties.find((party) => party.id === selectedId) ?? null;
+  const showErrorBanner = isError && !errorDismissed;
+
+  // A dismissed banner shouldn't stay hidden forever -- once a retry (or any
+  // refetch) succeeds, re-arm it so a *future* failure is shown again. Adjusted
+  // during render (React's recommended pattern for this), not in an effect.
+  if (isError !== lastIsError) {
+    setLastIsError(isError);
+    if (!isError) setErrorDismissed(false);
+  }
 
   const initialRegion = userCoords
     ? {
@@ -102,11 +121,35 @@ export default function MapScreen() {
         ))}
       </MapView>
 
-      {permissionDenied && (
+      {isPending && (
+        <View style={styles.loadingOverlay} pointerEvents="none">
+          <View style={styles.loadingChip}>
+            <ActivityIndicator color={colors.ember} size="small" />
+          </View>
+        </View>
+      )}
+
+      {(permissionDenied || showErrorBanner) && (
         <SafeAreaView style={styles.topOverlay} edges={['top']} pointerEvents="box-none">
-          <View style={styles.locationNotice}>
-            <CircleAlert size={14} color={colors.slate} />
-            <Text style={styles.locationNoticeText}>Location access denied — showing Orlando</Text>
+          <View style={styles.topNoticesColumn}>
+            {showErrorBanner && (
+              <View style={styles.errorNotice}>
+                <CircleAlert size={14} color={colors.ember} />
+                <Text style={styles.errorNoticeText}>Couldn&apos;t load nearby parties</Text>
+                <Pressable onPress={() => refetch()} hitSlop={8}>
+                  <Text style={styles.retryText}>Retry</Text>
+                </Pressable>
+                <Pressable onPress={() => setErrorDismissed(true)} hitSlop={8}>
+                  <X size={14} color={colors.slate} />
+                </Pressable>
+              </View>
+            )}
+            {permissionDenied && (
+              <View style={styles.locationNotice}>
+                <CircleAlert size={14} color={colors.slate} />
+                <Text style={styles.locationNoticeText}>Location access denied — showing Orlando</Text>
+              </View>
+            )}
           </View>
         </SafeAreaView>
       )}
@@ -145,12 +188,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  topNoticesColumn: {
+    alignItems: 'center',
+    gap: Spacing.one,
+    marginTop: Spacing.two,
+  },
   locationNotice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    alignSelf: 'center',
-    marginTop: Spacing.two,
     backgroundColor: colors.navyMid,
     borderRadius: radius.full,
     paddingHorizontal: Spacing.three,
@@ -160,6 +206,41 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.body,
     fontSize: 12,
     color: colors.slate,
+  },
+  errorNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.navyMid,
+    borderWidth: 1,
+    borderColor: colors.ember,
+    borderRadius: radius.full,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
+  },
+  errorNoticeText: {
+    fontFamily: FontFamily.body,
+    fontSize: 12,
+    color: colors.mist,
+  },
+  retryText: {
+    fontFamily: FontFamily.bodySemiBold,
+    fontSize: 12,
+    color: colors.ember,
+  },
+  loadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingChip: {
+    backgroundColor: colors.navyMid,
+    borderRadius: radius.full,
+    padding: Spacing.two,
   },
   bottomOverlay: {
     position: 'absolute',
