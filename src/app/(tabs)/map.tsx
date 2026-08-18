@@ -56,7 +56,7 @@ const DARK_MAP_STYLE = [
 ];
 
 export default function MapScreen() {
-  const { data, isPending, isError, refetch } = useWatchParties();
+  const { data, isPending, isFetching, isError, refetch } = useWatchParties();
   const { coords: userCoords, permissionDenied } = useUserLocation();
 
   const parties = useMemo(
@@ -121,7 +121,7 @@ export default function MapScreen() {
         ))}
       </MapView>
 
-      {isPending && (
+      {(isPending || isFetching) && (
         <View style={styles.loadingOverlay} pointerEvents="none">
           <View style={styles.loadingChip}>
             <ActivityIndicator color={colors.ember} size="small" />
