@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Info } from 'lucide-react-native';
 import { useMemo } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TeamAvatar } from '@/components/home/team-avatar';
@@ -15,7 +15,7 @@ import type { WatchParty } from '@/types/watch-party';
 
 export default function MapScreen() {
   const router = useRouter();
-  const { data, isPending } = useWatchParties();
+  const { data, isPending, isError, isRefetching, refetch } = useWatchParties();
   const { coords: userCoords } = useUserLocation();
 
   const parties = useMemo(() => {
@@ -67,8 +67,16 @@ export default function MapScreen() {
               />
             </View>
           )}
+          refreshing={isRefetching}
+          onRefresh={refetch}
           ListEmptyComponent={
-            !isPending ? <Text style={styles.emptyText}>No watch parties yet.</Text> : null
+            isPending ? (
+              <ActivityIndicator color={colors.ember} style={styles.stateIndicator} />
+            ) : isError ? (
+              <Text style={styles.emptyText}>Couldn&apos;t load nearby parties. Pull to retry.</Text>
+            ) : (
+              <Text style={styles.emptyText}>No watch parties yet.</Text>
+            )
           }
         />
       </SafeAreaView>
@@ -191,5 +199,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: Spacing.six,
     paddingHorizontal: Spacing.four,
+  },
+  stateIndicator: {
+    marginTop: Spacing.six,
   },
 });

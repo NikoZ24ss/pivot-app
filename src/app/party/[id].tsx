@@ -36,11 +36,19 @@ export default function PartyDetailScreen() {
   useRealtimeParty(id);
 
   const { data: party, isPending, isError } = useWatchPartyDetail(id);
-  const { data: attendeeCount = 0 } = useAttendeeCount(id);
+  const {
+    data: attendeeCount,
+    isPending: attendeeCountPending,
+    isError: attendeeCountError,
+  } = useAttendeeCount(id);
   const { data: isRsvped = false } = useRsvpStatus(id, userId);
   const { data: isFavorited = false } = useFavoriteStatus(id, userId);
   const { data: isVipReserved = false } = useVipReservationStatus(id, userId);
-  const { data: posts = [] } = useFeedPosts(id, userId);
+  const {
+    data: posts = [],
+    isPending: postsPending,
+    isError: postsError,
+  } = useFeedPosts(id, userId);
 
   const toggleRsvp = useToggleRsvp(id, userId);
   const toggleFavorite = useToggleFavorite(id, userId);
@@ -78,7 +86,7 @@ export default function PartyDetailScreen() {
           isLive={party.isLive}
           isVip={party.isVip}
           isHostedByMe={!!userId && party.hostId === userId}
-          attendeeCount={attendeeCount}
+          attendeeCount={attendeeCountPending || attendeeCountError ? null : (attendeeCount ?? 0)}
           isFavorited={isFavorited}
           onToggleFavorite={() => toggleFavorite.mutate(isFavorited)}
         />
@@ -120,6 +128,8 @@ export default function PartyDetailScreen() {
           <View style={styles.section}>
             <LiveFeed
               posts={posts}
+              postsLoading={postsPending}
+              postsError={postsError}
               currentUserId={userId}
               onSubmit={(message) => postToFeed.mutateAsync(message)}
               submitting={postToFeed.isPending}

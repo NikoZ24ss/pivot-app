@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PersonAvatar } from '@/components/home/person-avatar';
 import { CrowdEnergyBadge } from '@/components/map/crowd-energy-badge';
@@ -16,7 +16,7 @@ type PartySheetProps = {
 
 export function PartySheet({ party, onClose }: PartySheetProps) {
   const router = useRouter();
-  const { data: attendees = [] } = useAttendeesPreview(party?.id, 4);
+  const { data: attendees = [], isPending: attendeesPending } = useAttendeesPreview(party?.id, 4);
   const extraCount = Math.max((party?.attendeeCount ?? 0) - attendees.length, 0);
 
   function handleViewDetails() {
@@ -40,24 +40,31 @@ export function PartySheet({ party, onClose }: PartySheetProps) {
         <Text style={styles.attendeeCountText}>{party?.attendeeCount ?? 0} going</Text>
       </View>
 
-      {attendees.length > 0 && (
+      {attendeesPending ? (
         <View style={styles.attendeesSection}>
           <Text style={styles.attendeesLabel}>Who&apos;s going</Text>
-          <View style={styles.attendeesRow}>
-            {attendees.map((attendee, index) => (
-              <View
-                key={attendee.userId}
-                style={[styles.attendeeWrap, index > 0 && styles.attendeeOverlap]}>
-                <PersonAvatar name={attendee.displayName} color={attendee.avatarColor} size={32} />
-              </View>
-            ))}
-            {extraCount > 0 && (
-              <View style={[styles.moreBadge, styles.attendeeOverlap]}>
-                <Text style={styles.moreBadgeText}>+{extraCount}</Text>
-              </View>
-            )}
-          </View>
+          <ActivityIndicator size="small" color={colors.slate} />
         </View>
+      ) : (
+        attendees.length > 0 && (
+          <View style={styles.attendeesSection}>
+            <Text style={styles.attendeesLabel}>Who&apos;s going</Text>
+            <View style={styles.attendeesRow}>
+              {attendees.map((attendee, index) => (
+                <View
+                  key={attendee.userId}
+                  style={[styles.attendeeWrap, index > 0 && styles.attendeeOverlap]}>
+                  <PersonAvatar name={attendee.displayName} color={attendee.avatarColor} size={32} />
+                </View>
+              ))}
+              {extraCount > 0 && (
+                <View style={[styles.moreBadge, styles.attendeeOverlap]}>
+                  <Text style={styles.moreBadgeText}>+{extraCount}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        )
       )}
 
       <Pressable

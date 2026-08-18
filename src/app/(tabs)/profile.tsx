@@ -25,11 +25,19 @@ export default function ProfileScreen() {
   const [signingOut, setSigningOut] = useState(false);
 
   const { data: profile, isPending, isError } = useProfile();
-  const { data: stats } = useProfileStats();
-  const { data: favoriteSpots = [] } = useFavoriteSpots();
-  const { data: badges = [] } = useProfileBadges();
-  const { data: blockedUsers = [] } = useBlockedUsers();
-  const { addTeam, removeTeam } = useFavoriteTeamActions();
+  const { data: stats, isPending: statsPending, isError: statsError } = useProfileStats();
+  const {
+    data: favoriteSpots = [],
+    isPending: favoriteSpotsPending,
+    isError: favoriteSpotsError,
+  } = useFavoriteSpots();
+  const { data: badges = [], isPending: badgesPending, isError: badgesError } = useProfileBadges();
+  const {
+    data: blockedUsers = [],
+    isPending: blockedUsersPending,
+    isError: blockedUsersError,
+  } = useBlockedUsers();
+  const { addTeam, removeTeam, error: teamsError } = useFavoriteTeamActions();
   const unblockUser = useUnblockUser();
 
   async function handleSignOut() {
@@ -60,23 +68,32 @@ export default function ProfileScreen() {
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <ProfileHeader profile={profile} />
 
-          {stats && (
-            <View style={styles.section}>
+          <View style={styles.section}>
+            {statsPending ? (
+              <ActivityIndicator size="small" color={colors.slate} />
+            ) : statsError ? (
+              <Text style={styles.stateErrorText}>Couldn&apos;t load your stats.</Text>
+            ) : stats ? (
               <StatsRow stats={stats} />
-            </View>
-          )}
+            ) : null}
+          </View>
 
           <View style={styles.section}>
             <FollowingSection
               teams={profile.favoriteTeams}
               onAddTeam={addTeam}
               onRemoveTeam={removeTeam}
+              error={teamsError}
             />
           </View>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Favorite spots</Text>
-            {favoriteSpots.length === 0 ? (
+            {favoriteSpotsPending ? (
+              <ActivityIndicator size="small" color={colors.slate} />
+            ) : favoriteSpotsError ? (
+              <Text style={styles.stateErrorText}>Couldn&apos;t load your favorite spots.</Text>
+            ) : favoriteSpots.length === 0 ? (
               <Text style={styles.emptyText}>Tap the heart on any watch party to save it here.</Text>
             ) : (
               <View style={styles.spotList}>
@@ -95,7 +112,11 @@ export default function ProfileScreen() {
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Blocked users</Text>
-            {blockedUsers.length === 0 ? (
+            {blockedUsersPending ? (
+              <ActivityIndicator size="small" color={colors.slate} />
+            ) : blockedUsersError ? (
+              <Text style={styles.stateErrorText}>Couldn&apos;t load blocked users.</Text>
+            ) : blockedUsers.length === 0 ? (
               <Text style={styles.emptyText}>You haven&apos;t blocked anyone.</Text>
             ) : (
               <View style={styles.spotList}>
@@ -112,7 +133,7 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.section}>
-            <BadgesGrid badges={badges} />
+            <BadgesGrid badges={badges} isPending={badgesPending} isError={badgesError} />
           </View>
 
           <Pressable
@@ -160,6 +181,12 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.body,
     fontSize: 13,
     color: colors.slateDim,
+    paddingHorizontal: Spacing.four,
+  },
+  stateErrorText: {
+    fontFamily: FontFamily.body,
+    fontSize: 13,
+    color: colors.ember,
     paddingHorizontal: Spacing.four,
   },
   signOutWrapper: {

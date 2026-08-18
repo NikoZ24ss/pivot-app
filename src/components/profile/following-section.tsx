@@ -8,9 +8,10 @@ type FollowingSectionProps = {
   teams: string[];
   onAddTeam: (team: string) => void;
   onRemoveTeam: (team: string) => void;
+  error?: string | null;
 };
 
-export function FollowingSection({ teams, onAddTeam, onRemoveTeam }: FollowingSectionProps) {
+export function FollowingSection({ teams, onAddTeam, onRemoveTeam, error }: FollowingSectionProps) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
 
@@ -60,6 +61,7 @@ export function FollowingSection({ teams, onAddTeam, onRemoveTeam }: FollowingSe
           </Pressable>
         )}
       </View>
+      {error && <Text style={styles.errorText}>{error}</Text>}
     </View>
   );
 }
@@ -123,5 +125,10 @@ const styles = StyleSheet.create({
     color: colors.mist,
     minWidth: 90,
     padding: 0,
+  },
+  errorText: {
+    fontFamily: FontFamily.body,
+    fontSize: 13,
+    color: colors.ember,
   },
 });

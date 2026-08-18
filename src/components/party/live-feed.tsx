@@ -10,6 +10,8 @@ import type { FeedPost } from '@/types/watch-party';
 
 type LiveFeedProps = {
   posts: FeedPost[];
+  postsLoading: boolean;
+  postsError: boolean;
   currentUserId: string | undefined;
   onSubmit: (message: string) => Promise<void>;
   submitting: boolean;
@@ -20,6 +22,8 @@ type LiveFeedProps = {
 
 export function LiveFeed({
   posts,
+  postsLoading,
+  postsError,
   currentUserId,
   onSubmit,
   submitting,
@@ -32,6 +36,7 @@ export function LiveFeed({
   const [activePost, setActivePost] = useState<FeedPost | null>(null);
   const [sheetStage, setSheetStage] = useState<'report' | 'reported' | 'block'>('report');
   const [actionSubmitting, setActionSubmitting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   async function handleSend() {
     const trimmed = message.trim();
@@ -64,12 +69,14 @@ export function LiveFeed({
   async function handleSelectReason(reason: ReportReason) {
     if (!activePost) return;
     setActionSubmitting(true);
+    setActionError(null);
     try {
       await onReport(activePost.id, reason);
       setSheetStage('reported');
       setTimeout(() => setActivePost(null), 1400);
-    } catch {
+    } catch (err) {
       closeSheet();
+      setActionError(err instanceof Error ? err.message : "Couldn't submit your report. Try again.");
     } finally {
       setActionSubmitting(false);
     }
@@ -78,11 +85,13 @@ export function LiveFeed({
   async function handleConfirmBlock() {
     if (!activePost) return;
     setActionSubmitting(true);
+    setActionError(null);
     try {
       await onBlock(activePost.userId);
       setActivePost(null);
-    } catch {
+    } catch (err) {
       closeSheet();
+      setActionError(err instanceof Error ? err.message : "Couldn't block this user. Try again.");
     } finally {
       setActionSubmitting(false);
     }
@@ -117,12 +126,19 @@ export function LiveFeed({
         </Pressable>
       </View>
       {postError && <Text style={styles.postErrorText}>{postError}</Text>}
+      {actionError && <Text style={styles.postErrorText}>{actionError}</Text>}
 
       <View style={styles.list}>
-        {posts.length === 0 && (
+        {postsLoading ? (
+          <ActivityIndicator size="small" color={colors.slate} style={styles.listStateIndicator} />
+        ) : postsError ? (
+          <Text style={styles.emptyText}>Couldn&apos;t load the feed.</Text>
+        ) : posts.length === 0 ? (
           <Text style={styles.emptyText}>Be the first to post in the live feed.</Text>
-        )}
-        {posts.map((post) => {
+        ) : null}
+        {!postsLoading &&
+          !postsError &&
+          posts.map((post) => {
           const isMine = post.userId === currentUserId;
           return (
             <View key={post.id} style={styles.postRow}>
@@ -236,6 +252,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.slateDim,
     textAlign: 'center',
+    paddingVertical: Spacing.three,
+  },
+  listStateIndicator: {
     paddingVertical: Spacing.three,
   },
   postRow: {

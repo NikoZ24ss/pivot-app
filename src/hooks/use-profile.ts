@@ -79,7 +79,12 @@ export function useFavoriteTeamActions() {
     updateFavoriteTeams.mutate(profile.favoriteTeams.filter((t) => t !== team));
   }
 
-  return { teams: profile?.favoriteTeams ?? [], addTeam, removeTeam };
+  return {
+    teams: profile?.favoriteTeams ?? [],
+    addTeam,
+    removeTeam,
+    error: updateFavoriteTeams.isError ? "Couldn't update your teams. Try again." : null,
+  };
 }
 
 export function useCompleteOnboarding() {

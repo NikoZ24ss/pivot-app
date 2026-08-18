@@ -50,7 +50,7 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
 }
 
 function TeamsStep({ onNext }: { onNext: () => void }) {
-  const { teams, addTeam, removeTeam } = useFavoriteTeamActions();
+  const { teams, addTeam, removeTeam, error } = useFavoriteTeamActions();
 
   return (
     <View style={styles.stepContent}>
@@ -66,7 +66,7 @@ function TeamsStep({ onNext }: { onNext: () => void }) {
           Add a few favorites and we&apos;ll surface their watch parties first. You can always
           change these later from your profile.
         </Text>
-        <FollowingSection teams={teams} onAddTeam={addTeam} onRemoveTeam={removeTeam} />
+        <FollowingSection teams={teams} onAddTeam={addTeam} onRemoveTeam={removeTeam} error={error} />
       </View>
       <AuthButton label="Continue" onPress={onNext} />
     </View>
