@@ -27,3 +27,20 @@ export function formatDistance(from: Coordinates | null, to: Coordinates | null)
   if (miles < 0.1) return '<0.1 mi';
   return `${miles.toFixed(1)} mi`;
 }
+
+// "Nearby" should mean nearby -- a typical radius for bar-hopping to catch a
+// game, not "anywhere on the continent." Once we know the user's location,
+// don't surface venues further out than this.
+export const NEARBY_RADIUS_MILES = 50;
+
+// With no coordinates on one side (location permission denied, or a venue
+// missing lat/lng) we can't tell whether something is nearby -- err toward
+// keeping it rather than silently hiding it.
+export function isWithinRadius(
+  from: Coordinates | null,
+  to: Coordinates | null,
+  radiusMiles: number = NEARBY_RADIUS_MILES,
+): boolean {
+  if (!from || !to) return true;
+  return haversineMiles(from, to) <= radiusMiles;
+}

@@ -17,6 +17,7 @@ import { PartySheet } from '@/components/map/party-sheet';
 import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useUserLocation } from '@/hooks/use-user-location';
 import { useWatchParties } from '@/hooks/use-watch-parties';
+import { isWithinRadius } from '@/lib/distance';
 import type { WatchParty } from '@/types/watch-party';
 
 const ORLANDO_REGION = {
@@ -60,8 +61,12 @@ export default function MapScreen() {
   const { coords: userCoords, permissionDenied } = useUserLocation();
 
   const parties = useMemo(
-    () => (data ?? []).filter((party) => party.venue?.lat != null && party.venue?.lng != null),
-    [data],
+    () =>
+      (data ?? []).filter((party) => {
+        if (party.venue?.lat == null || party.venue?.lng == null) return false;
+        return isWithinRadius(userCoords, { lat: party.venue.lat, lng: party.venue.lng });
+      }),
+    [data, userCoords],
   );
 
   const mapRef = useRef<MapView>(null);

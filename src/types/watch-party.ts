@@ -5,10 +5,6 @@ export type WatchPartyVenue = {
   lng: number | null;
 };
 
-export type WatchPartyPerk = {
-  title: string;
-};
-
 export type WatchParty = {
   id: string;
   hostId: string;
@@ -19,12 +15,6 @@ export type WatchParty = {
   isLive: boolean;
   attendeeCount: number;
   venue: WatchPartyVenue | null;
-  perks: WatchPartyPerk[];
-};
-
-export type WatchPartyDetailPerk = {
-  title: string;
-  description: string | null;
 };
 
 export type WatchPartyDetail = {
@@ -37,7 +27,6 @@ export type WatchPartyDetail = {
   isLive: boolean;
   vipInfo: string | null;
   venue: WatchPartyVenue | null;
-  perks: WatchPartyDetailPerk[];
 };
 
 export type AttendeePreview = {

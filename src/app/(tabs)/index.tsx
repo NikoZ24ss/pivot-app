@@ -8,20 +8,35 @@ import { HomeHeader } from '@/components/home/home-header';
 import { WatchPartyCard } from '@/components/home/watch-party-card';
 import { colors, FontFamily, Spacing } from '@/constants/theme';
 import { useRealtimeHome } from '@/hooks/use-realtime-home';
+import { useUserLocation } from '@/hooks/use-user-location';
 import { useWatchParties } from '@/hooks/use-watch-parties';
 import { useAuth } from '@/lib/auth';
+import { isWithinRadius } from '@/lib/distance';
 import type { WatchParty } from '@/types/watch-party';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { data, isPending, isError, isRefetching, refetch } = useWatchParties();
+  const { coords: userCoords } = useUserLocation();
   const [searchActive, setSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   useRealtimeHome();
 
-  const parties = useMemo(() => data ?? [], [data]);
+  // Time-past filtering already happens at the query level (use-watch-parties);
+  // this is the "nearby" half -- exclude venues outside a reasonable radius
+  // once we know where the user is.
+  const parties = useMemo(() => {
+    const list = data ?? [];
+    return list.filter((party) => {
+      const venueCoords =
+        party.venue?.lat != null && party.venue?.lng != null
+          ? { lat: party.venue.lat, lng: party.venue.lng }
+          : null;
+      return isWithinRadius(userCoords, venueCoords);
+    });
+  }, [data, userCoords]);
   const hero = parties[0];
 
   const filteredParties = useMemo(() => {

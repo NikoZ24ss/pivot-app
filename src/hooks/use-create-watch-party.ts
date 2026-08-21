@@ -10,7 +10,6 @@ export type CreateWatchPartyInput = {
   address: string;
   coords: { lat: number; lng: number };
   startsAt: Date;
-  perkTitle: string;
 };
 
 // Addresses are free text (e.g. "123 Main St, Orlando, FL"). `venues.city` is
@@ -64,17 +63,6 @@ export function useCreateWatchParty() {
       if (partyError || !party) {
         console.error('Failed to create watch party:', partyError);
         throw new Error(partyError?.message ?? 'Could not create watch party.');
-      }
-
-      if (input.perkTitle) {
-        const { error: perkError } = await supabase
-          .from('perks')
-          .insert({ watch_party_id: party.id, title: input.perkTitle });
-
-        if (perkError) {
-          console.error('Failed to create perk:', perkError);
-          throw new Error(perkError.message);
-        }
       }
 
       const { error: rsvpError } = await supabase

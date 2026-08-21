@@ -9,7 +9,7 @@ import { CrowdEnergyBadge } from '@/components/map/crowd-energy-badge';
 import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useUserLocation } from '@/hooks/use-user-location';
 import { useWatchParties } from '@/hooks/use-watch-parties';
-import { formatDistance, haversineMiles } from '@/lib/distance';
+import { formatDistance, haversineMiles, isWithinRadius } from '@/lib/distance';
 import { stripLeadingVs } from '@/lib/text';
 import type { WatchParty } from '@/types/watch-party';
 
@@ -19,7 +19,13 @@ export default function MapScreen() {
   const { coords: userCoords } = useUserLocation();
 
   const parties = useMemo(() => {
-    const list = data ?? [];
+    const list = (data ?? []).filter((party) => {
+      const venueCoords =
+        party.venue?.lat != null && party.venue?.lng != null
+          ? { lat: party.venue.lat, lng: party.venue.lng }
+          : null;
+      return isWithinRadius(userCoords, venueCoords);
+    });
     if (!userCoords) return list;
 
     return [...list].sort((a, b) => {

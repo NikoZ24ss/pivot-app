@@ -4,7 +4,6 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { InfoCard } from '@/components/party/info-card';
 import { LiveFeed } from '@/components/party/live-feed';
 import { PartyHeader } from '@/components/party/party-header';
-import { PerksCard } from '@/components/party/perks-card';
 import { QuickActionsRow } from '@/components/party/quick-actions-row';
 import { ToggleActionButton } from '@/components/party/toggle-action-button';
 import { VipCard } from '@/components/party/vip-card';
@@ -116,12 +115,6 @@ export default function PartyDetailScreen() {
                 onToggleReserve={() => toggleVip.mutate(isVipReserved)}
                 loading={toggleVip.isPending}
               />
-            </View>
-          )}
-
-          {party.perks.length > 0 && (
-            <View style={styles.section}>
-              <PerksCard perks={party.perks} />
             </View>
           )}
 
