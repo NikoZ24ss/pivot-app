@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { ChevronLeft, Crown, Heart, Users } from 'lucide-react-native';
+import { ChevronLeft, Crown, Heart, Pencil, Users } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,6 +18,7 @@ type PartyHeaderProps = {
   attendeeCount: number | null;
   isFavorited: boolean;
   onToggleFavorite: () => void;
+  onEdit?: () => void;
 };
 
 export function PartyHeader({
@@ -30,6 +31,7 @@ export function PartyHeader({
   attendeeCount,
   isFavorited,
   onToggleFavorite,
+  onEdit,
 }: PartyHeaderProps) {
   const router = useRouter();
   const opponentLabel = stripLeadingVs(opponent);
@@ -43,12 +45,22 @@ export function PartyHeader({
           style={({ pressed }) => [styles.circleButton, pressed && styles.circleButtonPressed]}>
           <ChevronLeft size={22} color={colors.mist} />
         </Pressable>
-        <Pressable
-          onPress={onToggleFavorite}
-          hitSlop={8}
-          style={({ pressed }) => [styles.circleButton, pressed && styles.circleButtonPressed]}>
-          <Heart size={20} color={colors.mist} fill={isFavorited ? colors.mist : 'none'} />
-        </Pressable>
+        <View style={styles.topRowActions}>
+          {isHostedByMe && onEdit && (
+            <Pressable
+              onPress={onEdit}
+              hitSlop={8}
+              style={({ pressed }) => [styles.circleButton, pressed && styles.circleButtonPressed]}>
+              <Pencil size={18} color={colors.mist} />
+            </Pressable>
+          )}
+          <Pressable
+            onPress={onToggleFavorite}
+            hitSlop={8}
+            style={({ pressed }) => [styles.circleButton, pressed && styles.circleButtonPressed]}>
+            <Heart size={20} color={colors.mist} fill={isFavorited ? colors.mist : 'none'} />
+          </Pressable>
+        </View>
       </SafeAreaView>
 
       <View style={styles.content}>
@@ -86,6 +98,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.three,
     paddingTop: Spacing.two,
+  },
+  topRowActions: {
+    flexDirection: 'row',
+    gap: Spacing.two,
   },
   circleButton: {
     width: 40,

@@ -1,7 +1,8 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -18,7 +19,9 @@ import { DateTimeField } from '@/components/host/date-time-field';
 import { VenueSearchField } from '@/components/host/venue-search-field';
 import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
 import { useCreateWatchParty } from '@/hooks/use-create-watch-party';
+import { useUpdateWatchParty } from '@/hooks/use-update-watch-party';
 import { useUserLocation } from '@/hooks/use-user-location';
+import { useWatchPartyDetail } from '@/hooks/use-watch-party-detail';
 import { useAuth } from '@/lib/auth';
 import type { VenueSearchResult } from '@/hooks/use-venue-search';
 
@@ -29,7 +32,13 @@ function defaultStartTime() {
 export default function HostScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { partyId } = useLocalSearchParams<{ partyId?: string }>();
+  const isEditing = !!partyId;
+
+  const { data: existingParty, isPending: existingPartyPending } = useWatchPartyDetail(partyId);
   const createWatchParty = useCreateWatchParty();
+  const updateWatchParty = useUpdateWatchParty();
+  const submitting = isEditing ? updateWatchParty.isPending : createWatchParty.isPending;
 
   const [team, setTeam] = useState('');
   const [opponent, setOpponent] = useState('');
@@ -39,6 +48,23 @@ export default function HostScreen() {
 
   const [error, setError] = useState<string | null>(null);
 
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (!isEditing || prefilled.current || !existingParty || !existingParty.venue) return;
+    prefilled.current = true;
+
+    setTeam(existingParty.team);
+    setOpponent(existingParty.opponent ?? '');
+    setVenue({
+      name: existingParty.venue.name,
+      address: existingParty.venue.address ?? '',
+      lat: existingParty.venue.lat ?? 0,
+      lng: existingParty.venue.lng ?? 0,
+    });
+    setPerkTitle(existingParty.perks[0]?.title ?? '');
+    setStartsAt(new Date(existingParty.startsAt));
+  }, [isEditing, existingParty]);
+
   // Device location is only used to bias search results toward nearby
   // places (see VenueSearchField / useVenueSearch) — the venue's actual
   // stored coordinates always come from the selected Google Places result,
@@ -46,13 +72,29 @@ export default function HostScreen() {
   // submission.
   const { coords } = useUserLocation();
 
-  const canSubmit = team.trim().length > 0 && !!venue && !createWatchParty.isPending;
+  const canSubmit = team.trim().length > 0 && !!venue && !submitting;
 
   async function handleSubmit() {
     if (!user || !venue) return;
     setError(null);
 
     try {
+      if (isEditing && existingParty) {
+        await updateWatchParty.mutateAsync({
+          id: existingParty.id,
+          venueId: existingParty.venueId,
+          team: team.trim(),
+          opponent: opponent.trim(),
+          venueName: venue.name,
+          address: venue.address,
+          coords: { lat: venue.lat, lng: venue.lng },
+          startsAt,
+          perkTitle: perkTitle.trim(),
+        });
+        router.replace({ pathname: '/party/[id]', params: { id: existingParty.id } });
+        return;
+      }
+
       const { id } = await createWatchParty.mutateAsync({
         hostId: user.id,
         team: team.trim(),
@@ -69,6 +111,14 @@ export default function HostScreen() {
     }
   }
 
+  if (isEditing && existingPartyPending) {
+    return (
+      <View style={styles.centerScreen}>
+        <ActivityIndicator color={colors.ember} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <KeyboardAvoidingView
@@ -82,7 +132,7 @@ export default function HostScreen() {
               style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}>
               <ChevronLeft size={22} color={colors.mist} />
             </Pressable>
-            <Text style={styles.title}>Host a Watch Party</Text>
+            <Text style={styles.title}>{isEditing ? 'Edit Watch Party' : 'Host a Watch Party'}</Text>
           </View>
 
           <ScrollView
@@ -118,10 +168,10 @@ export default function HostScreen() {
               {error && <Text style={styles.error}>{error}</Text>}
 
               <AuthButton
-                label="Publish watch party"
+                label={isEditing ? 'Save changes' : 'Publish watch party'}
                 onPress={handleSubmit}
                 disabled={!canSubmit}
-                loading={createWatchParty.isPending}
+                loading={submitting}
               />
             </View>
           </ScrollView>
@@ -181,5 +231,11 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.body,
     fontSize: 13,
     color: colors.ember,
+  },
+  centerScreen: {
+    flex: 1,
+    backgroundColor: colors.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

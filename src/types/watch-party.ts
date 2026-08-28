@@ -30,6 +30,7 @@ export type WatchPartyDetailPerk = {
 export type WatchPartyDetail = {
   id: string;
   hostId: string;
+  venueId: string;
   team: string;
   opponent: string | null;
   startsAt: string;

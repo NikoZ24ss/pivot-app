@@ -17,11 +17,18 @@ function isPostInParty(queryClient: ReturnType<typeof useQueryClient>, watchPart
   return entries.some(([, posts]) => posts?.some((post) => post.id === postId));
 }
 
-export function useRealtimeParty(watchPartyId: string | undefined) {
+const partyDetailKey = (watchPartyId: string) => ['party-detail', watchPartyId];
+
+export function useRealtimeParty(watchPartyId: string | undefined, venueId?: string) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!watchPartyId) return;
+
+    function invalidatePartyDetails() {
+      queryClient.invalidateQueries({ queryKey: partyDetailKey(watchPartyId as string) });
+      queryClient.invalidateQueries({ queryKey: ['watch-parties'] });
+    }
 
     const channel = supabase
       .channel(`party-realtime-${watchPartyId}`)
@@ -60,10 +67,39 @@ export function useRealtimeParty(watchPartyId: string | undefined) {
           queryClient.invalidateQueries({ queryKey: rsvpStatusKeyPrefix(watchPartyId) });
         },
       )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'watch_parties',
+          filter: `id=eq.${watchPartyId}`,
+        },
+        invalidatePartyDetails,
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'perks', filter: `watch_party_id=eq.${watchPartyId}` },
+        invalidatePartyDetails,
+      )
       .subscribe();
+
+    // A separate channel since it needs a different filter (by venue id, not
+    // watch party id) and venueId may not be known on first render.
+    const venueChannel = venueId
+      ? supabase
+          .channel(`party-venue-realtime-${watchPartyId}`)
+          .on(
+            'postgres_changes',
+            { event: 'UPDATE', schema: 'public', table: 'venues', filter: `id=eq.${venueId}` },
+            invalidatePartyDetails,
+          )
+          .subscribe()
+      : null;
 
     return () => {
       supabase.removeChannel(channel);
+      if (venueChannel) supabase.removeChannel(venueChannel);
     };
-  }, [watchPartyId, queryClient]);
+  }, [watchPartyId, venueId, queryClient]);
 }

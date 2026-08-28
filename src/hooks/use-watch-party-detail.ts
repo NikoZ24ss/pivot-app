@@ -12,6 +12,7 @@ export type ReportReason = (typeof REPORT_REASONS)[number];
 type WatchPartyDetailRow = {
   id: string;
   host_id: string;
+  venue_id: string;
   team: string;
   opponent: string | null;
   starts_at: string;
@@ -47,7 +48,7 @@ async function fetchWatchPartyDetail(id: string): Promise<WatchPartyDetail | nul
   const { data, error } = await supabase
     .from('watch_parties')
     .select(
-      'id, host_id, team, opponent, starts_at, is_vip, is_live, vip_info, venue:venues_geo(name, address, lat, lng), perks(title, description)',
+      'id, host_id, venue_id, team, opponent, starts_at, is_vip, is_live, vip_info, venue:venues_geo(name, address, lat, lng), perks(title, description)',
     )
     .eq('id', id)
     .maybeSingle()
@@ -59,6 +60,7 @@ async function fetchWatchPartyDetail(id: string): Promise<WatchPartyDetail | nul
   return {
     id: data.id,
     hostId: data.host_id,
+    venueId: data.venue_id,
     team: data.team,
     opponent: data.opponent,
     startsAt: data.starts_at,
@@ -70,10 +72,13 @@ async function fetchWatchPartyDetail(id: string): Promise<WatchPartyDetail | nul
   };
 }
 
-export function useWatchPartyDetail(id: string) {
+export { partyKey };
+
+export function useWatchPartyDetail(id: string | undefined) {
   return useQuery({
-    queryKey: partyKey(id),
-    queryFn: () => fetchWatchPartyDetail(id),
+    queryKey: partyKey(id ?? ''),
+    queryFn: () => fetchWatchPartyDetail(id as string),
+    enabled: !!id,
   });
 }
 

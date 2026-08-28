@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { InfoCard } from '@/components/party/info-card';
@@ -30,12 +30,12 @@ import { getTeamColor } from '@/lib/team-color';
 
 export default function PartyDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const { user } = useAuth();
   const userId = user?.id;
 
-  useRealtimeParty(id);
-
   const { data: party, isPending, isError } = useWatchPartyDetail(id);
+  useRealtimeParty(id, party?.venueId);
   const {
     data: attendeeCount,
     isPending: attendeeCountPending,
@@ -89,6 +89,7 @@ export default function PartyDetailScreen() {
           attendeeCount={attendeeCountPending || attendeeCountError ? null : (attendeeCount ?? 0)}
           isFavorited={isFavorited}
           onToggleFavorite={() => toggleFavorite.mutate(isFavorited)}
+          onEdit={() => router.push({ pathname: '/host', params: { partyId: party.id } })}
         />
 
         <View style={styles.body}>
