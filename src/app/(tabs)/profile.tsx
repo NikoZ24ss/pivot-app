@@ -32,11 +32,7 @@ export default function ProfileScreen() {
     isError: favoriteSpotsError,
   } = useFavoriteSpots();
   const { data: badges = [], isPending: badgesPending, isError: badgesError } = useProfileBadges();
-  const {
-    data: blockedUsers = [],
-    isPending: blockedUsersPending,
-    isError: blockedUsersError,
-  } = useBlockedUsers();
+  const { data: blockedUsers = [] } = useBlockedUsers();
   const { addTeam, removeTeam, error: teamsError } = useFavoriteTeamActions();
   const unblockUser = useUnblockUser();
 
@@ -110,15 +106,9 @@ export default function ProfileScreen() {
             )}
           </View>
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Blocked users</Text>
-            {blockedUsersPending ? (
-              <ActivityIndicator size="small" color={colors.slate} />
-            ) : blockedUsersError ? (
-              <Text style={styles.stateErrorText}>Couldn&apos;t load blocked users.</Text>
-            ) : blockedUsers.length === 0 ? (
-              <Text style={styles.emptyText}>You haven&apos;t blocked anyone.</Text>
-            ) : (
+          {blockedUsers.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Blocked users</Text>
               <View style={styles.spotList}>
                 {blockedUsers.map((blocked) => (
                   <BlockedUserRow
@@ -129,8 +119,8 @@ export default function ProfileScreen() {
                   />
                 ))}
               </View>
-            )}
-          </View>
+            </View>
+          )}
 
           <View style={styles.section}>
             <BadgesGrid badges={badges} isPending={badgesPending} isError={badgesError} />
