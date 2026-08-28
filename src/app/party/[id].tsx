@@ -106,7 +106,7 @@ export default function PartyDetailScreen() {
           </View>
 
           <View style={styles.section}>
-            <QuickActionsRow address={party.venue?.address ?? null} />
+            <QuickActionsRow venue={party.venue} />
           </View>
 
           {party.isVip && (

@@ -1,21 +1,33 @@
 import { Car, Navigation } from 'lucide-react-native';
-import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, FontFamily, radius, Spacing } from '@/constants/theme';
+import type { WatchPartyVenue } from '@/types/watch-party';
 
 type QuickActionsRowProps = {
-  address: string | null;
+  venue: WatchPartyVenue | null;
 };
 
-export function QuickActionsRow({ address }: QuickActionsRowProps) {
+export function QuickActionsRow({ venue }: QuickActionsRowProps) {
+  const address = venue?.address ?? null;
+
   function handleDirections() {
     if (!address) return;
     Linking.openURL(`https://maps.apple.com/?daddr=${encodeURIComponent(address)}`);
   }
 
-  function handleGetRide() {
-    Alert.alert('Uber integration coming soon');
+  async function handleGetRide() {
+    if (!venue || venue.lat === null || venue.lng === null) return;
+
+    const params = `dropoff[latitude]=${venue.lat}&dropoff[longitude]=${venue.lng}&dropoff[nickname]=${encodeURIComponent(venue.name)}`;
+    const appUrl = `uber://?action=setPickup&${params}`;
+    const webUrl = `https://m.uber.com/ul/?${params}`;
+
+    const canOpenApp = await Linking.canOpenURL(appUrl);
+    Linking.openURL(canOpenApp ? appUrl : webUrl);
   }
+
+  const canGetRide = !!venue && venue.lat !== null && venue.lng !== null;
 
   return (
     <View style={styles.row}>
@@ -28,7 +40,8 @@ export function QuickActionsRow({ address }: QuickActionsRowProps) {
       </Pressable>
       <Pressable
         onPress={handleGetRide}
-        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
+        disabled={!canGetRide}
+        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, !canGetRide && styles.buttonDisabled]}>
         <Car size={18} color={colors.mist} />
         <Text style={styles.label}>Get a ride</Text>
       </Pressable>
