@@ -67,6 +67,10 @@ export default function SignInScreen() {
               {error && <Text style={styles.error}>{error}</Text>}
 
               <AuthButton label="Sign in" onPress={handleSignIn} loading={submitting} />
+
+              <Link href="/(auth)/forgot-password" style={styles.forgotLink}>
+                Forgot password?
+              </Link>
             </View>
 
             <View style={styles.footer}>
@@ -115,6 +119,12 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.body,
     fontSize: 13,
     color: colors.ember,
+  },
+  forgotLink: {
+    fontFamily: FontFamily.bodyMedium,
+    fontSize: 13,
+    color: colors.slate,
+    textAlign: 'center',
   },
   footer: {
     flexDirection: 'row',

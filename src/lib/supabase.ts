@@ -21,5 +21,9 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
+    // PKCE puts the password-recovery link's code in a query param instead
+    // of a URL fragment, which is what makes it readable via expo-router's
+    // useLocalSearchParams on native (see reset-password.tsx).
+    flowType: 'pkce',
   },
 });

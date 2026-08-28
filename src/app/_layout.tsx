@@ -52,6 +52,10 @@ function RootNavigator() {
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
+      {/* Unconditional: reached via the password-reset deep link regardless of
+          auth state, and must stay mounted once it signs the user into a
+          recovery session (see reset-password.tsx). */}
+      <Stack.Screen name="reset-password" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }
