@@ -55,6 +55,12 @@
         "projectId": "a072e75c-2902-43d2-a24a-447d52e6b18c"
       }
     },
-    "owner": "nikozee"
+    "owner": "nikozee",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a072e75c-2902-43d2-a24a-447d52e6b18c"
+    }
   }
 }
