@@ -1,4 +1,4 @@
-import { Clock, Crown, Gift, Heart, Navigation } from 'lucide-react-native';
+import { Clock, Crown, Heart, Navigation } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Pill } from '@/components/home/pill';
@@ -19,7 +19,6 @@ type WatchPartyCardProps = {
 };
 
 export function WatchPartyCard({ watchParty, onPress, isHostedByMe }: WatchPartyCardProps) {
-  const firstPerk = watchParty.perks[0];
   const { coords: userCoords } = useUserLocation();
   const { user } = useAuth();
   const userId = user?.id;
@@ -60,13 +59,6 @@ export function WatchPartyCard({ watchParty, onPress, isHostedByMe }: WatchParty
             label={formatRelativeShort(new Date(watchParty.startsAt))}
             icon={<Clock size={10} color={colors.slate} />}
           />
-          {firstPerk && (
-            <Pill
-              label={firstPerk.title}
-              variant="emberSoft"
-              icon={<Gift size={10} color={colors.ember} />}
-            />
-          )}
         </View>
       </View>
 

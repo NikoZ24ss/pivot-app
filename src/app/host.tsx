@@ -43,7 +43,6 @@ export default function HostScreen() {
   const [team, setTeam] = useState('');
   const [opponent, setOpponent] = useState('');
   const [venue, setVenue] = useState<VenueSearchResult | null>(null);
-  const [perkTitle, setPerkTitle] = useState('');
   const [startsAt, setStartsAt] = useState(defaultStartTime);
 
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +60,6 @@ export default function HostScreen() {
       lat: existingParty.venue.lat ?? 0,
       lng: existingParty.venue.lng ?? 0,
     });
-    setPerkTitle(existingParty.perks[0]?.title ?? '');
     setStartsAt(new Date(existingParty.startsAt));
   }, [isEditing, existingParty]);
 
@@ -89,7 +87,6 @@ export default function HostScreen() {
           address: venue.address,
           coords: { lat: venue.lat, lng: venue.lng },
           startsAt,
-          perkTitle: perkTitle.trim(),
         });
         router.replace({ pathname: '/party/[id]', params: { id: existingParty.id } });
         return;
@@ -103,7 +100,6 @@ export default function HostScreen() {
         address: venue.address,
         coords: { lat: venue.lat, lng: venue.lng },
         startsAt,
-        perkTitle: perkTitle.trim(),
       });
       router.replace({ pathname: '/party/[id]', params: { id, team: team.trim() } });
     } catch (err) {
@@ -157,13 +153,6 @@ export default function HostScreen() {
                 <Text style={styles.fieldLabel}>Date & time</Text>
                 <DateTimeField value={startsAt} onChange={setStartsAt} />
               </View>
-
-              <AuthTextField
-                label="Perk for attendees (optional)"
-                value={perkTitle}
-                onChangeText={setPerkTitle}
-                placeholder="Free wings"
-              />
 
               {error && <Text style={styles.error}>{error}</Text>}
 

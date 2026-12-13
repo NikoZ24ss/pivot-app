@@ -12,7 +12,6 @@ export type UpdateWatchPartyInput = {
   address: string;
   coords: { lat: number; lng: number };
   startsAt: Date;
-  perkTitle: string;
 };
 
 // Mirrors deriveCityFromAddress in use-create-watch-party.ts.
@@ -57,28 +56,6 @@ export function useUpdateWatchParty() {
       if (partyError) {
         console.error('Failed to update watch party:', partyError);
         throw new Error(partyError.message);
-      }
-
-      // Mirrors creation's "one perk" assumption: replace whatever's there.
-      const { error: deletePerksError } = await supabase
-        .from('perks')
-        .delete()
-        .eq('watch_party_id', input.id);
-
-      if (deletePerksError) {
-        console.error('Failed to clear perks:', deletePerksError);
-        throw new Error(deletePerksError.message);
-      }
-
-      if (input.perkTitle) {
-        const { error: perkError } = await supabase
-          .from('perks')
-          .insert({ watch_party_id: input.id, title: input.perkTitle });
-
-        if (perkError) {
-          console.error('Failed to create perk:', perkError);
-          throw new Error(perkError.message);
-        }
       }
 
       return { id: input.id };

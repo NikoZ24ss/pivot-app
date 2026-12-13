@@ -12,15 +12,22 @@ type WatchPartyRow = {
   is_vip: boolean;
   is_live: boolean;
   venue: { name: string; address: string | null; lat: number | null; lng: number | null } | null;
-  perks: { title: string }[];
 };
 
+// A watch party past its start time isn't really joinable/discoverable
+// anymore, but don't cut it the instant it starts -- give it a grace window
+// so a party that's actually underway still shows up.
+const PAST_GRACE_HOURS = 2;
+
 async function fetchWatchParties(): Promise<WatchParty[]> {
+  const cutoff = new Date(Date.now() - PAST_GRACE_HOURS * 60 * 60 * 1000).toISOString();
+
   const { data: rows, error } = await supabase
     .from('watch_parties')
     .select(
-      'id, host_id, team, opponent, starts_at, is_vip, is_live, venue:venues_geo(name, address, lat, lng), perks(title)',
+      'id, host_id, team, opponent, starts_at, is_vip, is_live, venue:venues_geo(name, address, lat, lng)',
     )
+    .gte('starts_at', cutoff)
     .order('starts_at', { ascending: true })
     .returns<WatchPartyRow[]>();
 
@@ -50,7 +57,6 @@ async function fetchWatchParties(): Promise<WatchParty[]> {
     isLive: row.is_live,
     attendeeCount: attendeeCounts.get(row.id) ?? 0,
     venue: row.venue,
-    perks: row.perks,
   }));
 }
 

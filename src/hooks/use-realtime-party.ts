@@ -77,11 +77,6 @@ export function useRealtimeParty(watchPartyId: string | undefined, venueId?: str
         },
         invalidatePartyDetails,
       )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'perks', filter: `watch_party_id=eq.${watchPartyId}` },
-        invalidatePartyDetails,
-      )
       .subscribe();
 
     // A separate channel since it needs a different filter (by venue id, not

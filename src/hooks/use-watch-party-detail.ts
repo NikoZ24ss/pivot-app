@@ -20,7 +20,6 @@ type WatchPartyDetailRow = {
   is_live: boolean;
   vip_info: string | null;
   venue: { name: string; address: string | null; lat: number | null; lng: number | null } | null;
-  perks: { title: string; description: string | null }[];
 };
 
 type FeedPostRow = {
@@ -48,7 +47,7 @@ async function fetchWatchPartyDetail(id: string): Promise<WatchPartyDetail | nul
   const { data, error } = await supabase
     .from('watch_parties')
     .select(
-      'id, host_id, venue_id, team, opponent, starts_at, is_vip, is_live, vip_info, venue:venues_geo(name, address, lat, lng), perks(title, description)',
+      'id, host_id, venue_id, team, opponent, starts_at, is_vip, is_live, vip_info, venue:venues_geo(name, address, lat, lng)',
     )
     .eq('id', id)
     .maybeSingle()
@@ -68,7 +67,6 @@ async function fetchWatchPartyDetail(id: string): Promise<WatchPartyDetail | nul
     isLive: data.is_live,
     vipInfo: data.vip_info,
     venue: data.venue,
-    perks: data.perks,
   };
 }
 
