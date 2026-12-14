@@ -15,6 +15,11 @@ import { AuthTextField } from '@/components/auth/auth-text-field';
 import { colors, FontFamily, Spacing } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
 
+// Where the confirmation email's link lands after Supabase confirms the
+// address. Must also be in Supabase Auth's Redirect URLs allow-list; until it
+// is, Supabase falls back to the Site URL (the homepage), as before.
+const EMAIL_CONFIRMED_REDIRECT_URL = 'https://pivotme.xyz/confirmed.html';
+
 export default function SignUpScreen() {
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -35,7 +40,10 @@ export default function SignUpScreen() {
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { display_name: displayName } },
+      options: {
+        data: { display_name: displayName },
+        emailRedirectTo: EMAIL_CONFIRMED_REDIRECT_URL,
+      },
     });
 
     setSubmitting(false);
